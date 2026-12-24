@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+
+minimumReleaseAge: 1440
+
+onlyBuiltDependencies:
+  - esbuild
+
+patchedDependencies:
+  '@langchain/langgraph@1.8.2': patches/@langchain__langgraph@1.8.2.patch
