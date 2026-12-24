@@ -1,0 +1,99 @@
+/* CampusMove — tokens (Linear adaptado, solo oscuro). Única fuente de valores visuales.
+   Fuentes: @fontsource-variable/inter y @fontsource/jetbrains-mono, importadas en main.tsx. */
+
+:root {
+  color-scheme: dark;
+
+  /* Superficies */
+  --canvas: #010102;
+  --surface-1: #0f1011;
+  --surface-2: #141516;
+  --surface-3: #18191a;
+  --surface-4: #191a1b;
+  --hairline: #23252a;
+  --hairline-strong: #34343a;
+  --hairline-tertiary: #3e3e44;
+  --overlay: rgb(0 0 0 / 0.6);
+
+  /* Texto */
+  --ink: #f7f8f8;
+  --ink-muted: #d0d6e0;
+  --ink-subtle: #8a8f98;
+  --ink-tertiary: #62666d; /* solo deshabilitado */
+
+  /* Acento único */
+  --primary: #5e6ad2;
+  --primary-hover: #828fff;
+  --primary-pressed: #5e69d1;
+  --primary-ghost: rgb(94 106 210 / 0.12);
+  --on-primary: #ffffff;
+
+  /* Estados */
+  --success: #27a644;
+  --warn: #d9a441;
+  --danger: #eb5757;
+
+  /* Cursos: solo punto o borde de 3px */
+  --tag-1: #4ea7fc;
+  --tag-2: #4cb782;
+  --tag-3: #f2c94c;
+  --tag-4: #f7a35c;
+  --tag-5: #b59af0;
+  --tag-6: #26b5ce;
+
+  /* Tipografía */
+  --font: "Inter", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --text-caption: 12px;
+  --text-body-sm: 14px;
+  --text-body: 16px;
+  --text-subhead: 20px;
+  --text-headline: 28px;
+  --text-display: 40px;
+  --track-subhead: -0.2px;
+  --track-headline: -0.6px;
+  --track-display: -1px;
+  --leading: 1.5;
+  --leading-tight: 1.2;
+
+  /* Espacio (base 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Forma */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.5);
+  --focus-ring: 0 0 0 2px rgb(94 105 209 / 0.5);
+
+  /* Layout y movimiento */
+  --nav-h: 56px;
+  --max-w: 1280px;
+  --dur: 140ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0ms; }
+}
+
+html, body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 400 var(--text-body) / var(--leading) var(--font);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
