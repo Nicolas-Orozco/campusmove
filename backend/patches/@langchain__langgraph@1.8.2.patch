@@ -1,0 +1,42 @@
+diff --git a/dist/graph/zod/zod-registry.d.cts b/dist/graph/zod/zod-registry.d.cts
+index 9acbbf42cb4603ac006f18769e1a032aec5bc9db..d56e8a298875df571f3edc3da3560c085ca704d6 100644
+--- a/dist/graph/zod/zod-registry.d.cts
++++ b/dist/graph/zod/zod-registry.d.cts
+@@ -32,16 +32,6 @@ declare class LanggraphZodMetaRegistry<Meta extends SchemaMeta = SchemaMeta, Sch
+     [key: string]: unknown;
+   }, S>]): this;
+ }
+-declare module "zod/v4" {
+-  interface ZodType<out Output = unknown, out Input = unknown, out Internals extends core.$ZodTypeInternals<Output, Input> = core.$ZodTypeInternals<Output, Input>> extends core.$ZodType<Output, Input, Internals> {
+-    register<R extends LanggraphZodMetaRegistry, TOutput = core.output<this>, TInput = core.input<this>, TInternals extends core.$ZodTypeInternals<TOutput, TInput> = core.$ZodTypeInternals<TOutput, TInput>>(registry: R, meta: SchemaMeta<TOutput, TInput>): ReducedZodChannel<this, ZodType<TOutput, TInput, TInternals>>;
+-  }
+-}
+-declare module "zod/v4-mini" {
+-  interface ZodMiniType<out Output = unknown, out Input = unknown, out Internals extends core.$ZodTypeInternals<Output, Input> = core.$ZodTypeInternals<Output, Input>> extends core.$ZodType<Output, Input, Internals> {
+-    register<R extends LanggraphZodMetaRegistry, TOutput = core.output<this>, TInput = core.input<this>, TInternals extends core.$ZodTypeInternals<TOutput, TInput> = core.$ZodTypeInternals<TOutput, TInput>>(registry: R, meta: SchemaMeta<TOutput, TInput>): ReducedZodChannel<this, ZodMiniType<TOutput, TInput, TInternals>>;
+-  }
+-}
+ declare const registry: LanggraphZodMetaRegistry<SchemaMeta<any, any>, $ZodType<unknown, unknown, core.$ZodTypeInternals<unknown, unknown>>>;
+ //#endregion
+ export { LanggraphZodMetaRegistry, registry };
+diff --git a/dist/graph/zod/zod-registry.d.ts b/dist/graph/zod/zod-registry.d.ts
+index 19805a4d60837c75a18de10fce246841b5f110a2..1dfe655d4d96279e8aec7b72cdd512fa93f2e71c 100644
+--- a/dist/graph/zod/zod-registry.d.ts
++++ b/dist/graph/zod/zod-registry.d.ts
+@@ -32,16 +32,6 @@ declare class LanggraphZodMetaRegistry<Meta extends SchemaMeta = SchemaMeta, Sch
+     [key: string]: unknown;
+   }, S>]): this;
+ }
+-declare module "zod/v4" {
+-  interface ZodType<out Output = unknown, out Input = unknown, out Internals extends core.$ZodTypeInternals<Output, Input> = core.$ZodTypeInternals<Output, Input>> extends core.$ZodType<Output, Input, Internals> {
+-    register<R extends LanggraphZodMetaRegistry, TOutput = core.output<this>, TInput = core.input<this>, TInternals extends core.$ZodTypeInternals<TOutput, TInput> = core.$ZodTypeInternals<TOutput, TInput>>(registry: R, meta: SchemaMeta<TOutput, TInput>): ReducedZodChannel<this, ZodType<TOutput, TInput, TInternals>>;
+-  }
+-}
+-declare module "zod/v4-mini" {
+-  interface ZodMiniType<out Output = unknown, out Input = unknown, out Internals extends core.$ZodTypeInternals<Output, Input> = core.$ZodTypeInternals<Output, Input>> extends core.$ZodType<Output, Input, Internals> {
+-    register<R extends LanggraphZodMetaRegistry, TOutput = core.output<this>, TInput = core.input<this>, TInternals extends core.$ZodTypeInternals<TOutput, TInput> = core.$ZodTypeInternals<TOutput, TInput>>(registry: R, meta: SchemaMeta<TOutput, TInput>): ReducedZodChannel<this, ZodMiniType<TOutput, TInput, TInternals>>;
+-  }
+-}
+ declare const registry: LanggraphZodMetaRegistry<SchemaMeta<any, any>, $ZodType<unknown, unknown, core.$ZodTypeInternals<unknown, unknown>>>;
+ //#endregion
+ export { LanggraphZodMetaRegistry, registry };

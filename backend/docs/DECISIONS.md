@@ -1,0 +1,128 @@
+# Decisiones técnicas
+
+Todas quedan sujetas a la revisión de los supervisores.
+
+## ADR-001 · Monolito modular con un solo paquete
+
+Workspace pnpm con `apps/api`. No se crean paquetes compartidos hasta que exista un segundo
+consumidor.
+
+## ADR-002 · Versiones
+
+| Componente | Elegido | Motivo                                                                     |
+| ---------- | ------- | -------------------------------------------------------------------------- |
+| TypeScript | 6.0     | `typescript-eslint` aún no admite TypeScript 7 (`<6.1.0`)                  |
+| Hono       | 4.x     | La 5.0 se publicó el 2026-12-08; se prefiere la línea estable y muy rodada |
+| Zod        | 4.x     | Requerido por `@hono/zod-openapi` 1.x                                      |
+| Drizzle    | 0.45    | Última estable; la 1.0 sigue en RC                                         |
+| Vitest     | 5.x     | Estable desde 2026-09                                                      |
+
+El lockfile fija las versiones exactas.
+
+## ADR-003 · ESM con `tsc`
+
+`module: NodeNext`. El build usa `tsc`; en desarrollo se usa `tsx`, que resuelve los imports con
+extensión `.js` hacia los archivos `.ts` (Node no lo hace). El `.env` se carga con `--env-file-if-exists` de Node, sin `dotenv`.
+
+## ADR-004 · PostgreSQL local
+
+`postgres:17-alpine` en Docker Compose, con volumen con nombre y puerto publicado solo en
+`127.0.0.1`. La API corre fuera de Docker.
+
+## ADR-005 · Salud y OpenAPI
+
+`GET /health` comprueba la base de datos: `200` si responde, `503` si no. La especificación OpenAPI
+3.1 se sirve en `/openapi.json`. No se añadió interfaz visual (Swagger UI o similar) para no sumar
+dependencias.
+
+## ADR-006 · Parche de tipos sobre LangGraph
+
+**Problema.** `langchain` trae `@langchain/langgraph`, cuyas declaraciones extienden `ZodType` desde
+`zod/v4`. `@asteasolutions/zod-to-openapi` (usado por `@hono/zod-openapi`) extiende la misma
+interfaz desde `zod`. Con TypeScript 6, el resultado depende del orden de carga: `.openapi()`
+desaparece de los tipos en cuanto algo importa `langchain`. `skipLibCheck` oculta el error de
+origen.
+
+**Decisión.** `pnpm patch` que elimina de `zod-registry.d.ts` (y `.d.cts`) las dos extensiones de
+LangGraph. Solo cambia tipos, no el código ejecutado.
+
+**Alcance exacto.** Solo se quitan la firma adicional de `register` en `ZodType` (`zod/v4`) y en
+`ZodMiniType` (`zod/v4-mini`). El JavaScript instalado es idéntico al publicado.
+
+**Consecuencias.** Sí se pierde precisión de tipos en un caso: `schema.register(registry, meta)` con
+el registro de LangGraph devuelve el tipo plano del esquema, sin el tipo de entrada del reducer
+(comprobado compilando con y sin parche). Hoy nadie lo usa. **Para estado de LangGraph con reducers,
+usar `withLangGraph(schema, meta)`**, que conserva los tipos. El parche está atado a la versión 1.8.2: al actualizar, `pnpm install` avisará y habrá que
+rehacerlo o comprobar si ya no hace falta.
+
+**Descartado.** Fijar otra versión de Zod (no lo resuelve con una sola copia), forzar el orden de
+importación (frágil) y abandonar `langchain` (pertenece al stack aprobado).
+
+## ADR-007 · Gemini con `@langchain/google`
+
+Es el paquete que LangChain indica como reemplazo de `@langchain/google-genai`, que depende del SDK
+`@google/generative-ai`. Está en 0.2.x, así que puede cambiar entre versiones menores.
+
+**Importante:** las imágenes deben enviarse con `new HumanMessage({ contentBlocks: [...] })`. Con
+`content`, un bloque `{ type: 'image', mimeType, data }` se envía sin convertir a `inlineData`, sin
+error local. Una prueba cubre el formato correcto.
+
+El modelo concreto de Gemini se decide en el hito de importación.
+
+## ADR-008 · Pruebas
+
+Proyectos `unit` (sin base de datos ni red) e `integration` (PostgreSQL real, una base desechable
+por archivo). El LLM se simula interceptando `fetch` o con `FakeToolCallingModel`.
+
+## ADR-009 · Lint y formato
+
+ESLint 10 con las reglas `strictTypeChecked` de `typescript-eslint`, y Prettier. ESLint 10 exige
+Node `>=22.13`, y su caché arrastra paquetes que exigen `>=22.18` (ver ADR-011).
+
+## ADR-010 · Cadena de suministro
+
+`minimumReleaseAge` de 24 h y `onlyBuiltDependencies` limitado a `esbuild`.
+
+## ADR-011 · Node mínimo 22.18.0
+
+Un solo mínimo para `engines`, CI (22.18.0 y la última 22) y documentación, sin bloqueo automático: con una versión
+anterior pnpm solo advierte. El stack aprobado decía `>=22.12`; se sube porque `hookified` y `hashery`
+(dependencias de ESLint) declaran `>=22.18`. El código de producción no lo necesita.
+
+## ADR-012 · Aviso de `esbuild` (GHSA-67mh-4wv8-2f99), aceptado
+
+`esbuild` 0.18.20 llega por `drizzle-kit` → `@esbuild-kit`. Como `drizzle-kit` es un peer opcional de
+`better-auth`, **también se instala con `pnpm install --prod`** y aparece en `pnpm audit --prod`.
+
+No se carga en runtime (comprobado registrando los módulos cargados al importar la app y sus
+librerías), y la vulnerabilidad afecta al servidor `serve` de `esbuild`, que no se usa.
+
+No se fuerza otra versión con `overrides`. `drizzle-kit` 1.0 RC ya no depende de `@esbuild-kit`,
+pero exige `drizzle-orm` 1.0 RC. Revisar al publicarse la 1.0 estable o al preparar el despliegue.
+
+## ADR-013 · Monorepo de equipos independientes
+
+Todo lo del backend vive en `backend/`, con su propio workspace pnpm y lockfile. En la raíz quedan
+solo README, reglas comunes, `.gitignore`, `.editorconfig` y los workflows. No hay workspace pnpm
+raíz, para no imponer herramientas al frontend.
+
+El nombre del proyecto Compose sigue fijado en `campusmove`, así que se reutiliza el volumen
+`campusmove_postgres_data` y no se pierden datos al cambiar de carpeta.
+
+El workflow se filtra por rutas. Por decisión de los supervisores, `backend-ci` **no** se marca como
+check obligatorio hasta definir con el equipo frontend la estrategia de CI del monorepo: hoy, los PR
+que no toquen `backend/` quedarían esperando.
+
+## ADR-014 · Modelo Gemini, timeouts y reintentos
+
+Modelo por defecto: `gemini-3.5-flash-lite`, configurable con `GEMINI_MODEL`.
+
+**Causa del timeout (2026-12-23).** `gemini-3.8-flash` tardó 60 a 68 s en responder un prompt trivial,
+también con razonamiento `low`, y más de 150 s con salida estructurada; `flash-lite` respondió en
+1,5 s con la misma red y clave. La demora está en el servicio de ese modelo para esta clave; no se
+pudo determinar el motivo. Además, el script compartía un único límite de 60 s entre el intento y el
+reintento, así que el reintento fallaba al instante.
+
+**Política.** 30 s por intento y hasta 3 intentos, con espera exponencial, solo ante timeout, fallo de
+red, 408, 429 o 5xx. Los reintentos internos de LangChain se desactivan (`maxRetries: 0`). Hoy vive
+en `apps/api/smoke/`; el Hito 1 decidirá los valores del extractor.
