@@ -1,0 +1,7 @@
+# Reglas comunes a todo el monorepo. Cada carpeta añade las suyas en su propio .gitignore.
+node_modules/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
