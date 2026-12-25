@@ -1,103 +1,34 @@
-import { useMemo, useReducer } from 'react';
 import { Route, Switch } from 'wouter';
 import { AgentPanel } from './components/AgentPanel';
 import { AppLayout } from './components/AppLayout';
 import { EmptyState } from './components/EmptyState';
-import { ToastProvider, useToast } from './components/Toast';
-import { getAlertBlockIds, getScheduleAlerts } from './lib/alerts';
-import { createHistory, historyReducer } from './lib/history';
-import { MOCK_BLOCKS, MOCK_SUGGESTIONS, MOCK_TRAVEL_MINUTES } from './mocks';
+import { ScheduleDialog } from './components/ScheduleDialog';
+import { ToastProvider } from './components/Toast';
+import { useSchedule } from './hooks/useSchedule';
+import { MOCK_TRAVEL_MINUTES } from './mocks';
 import { AlternativesScreen } from './screens/AlternativesScreen';
 import { CalendarScreen } from './screens/CalendarScreen';
 import { ImportScreen } from './screens/ImportScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { UiGalleryScreen } from './screens/UiGalleryScreen';
-import type { CalendarBlock, Suggestion } from './types/calendar';
-
-interface ScheduleState {
-  blocks: ReadonlyArray<CalendarBlock>;
-  suggestions: ReadonlyArray<Suggestion>;
-}
-
-const INITIAL_SCHEDULE: ScheduleState = {
-  blocks: MOCK_BLOCKS,
-  suggestions: MOCK_SUGGESTIONS,
-};
 
 function AppShell() {
-  const [history, dispatch] = useReducer(
-    historyReducer<ScheduleState>,
-    INITIAL_SCHEDULE,
-    createHistory,
-  );
-  const { showToast } = useToast();
-  const { present } = history;
-
-  const alerts = useMemo(
-    () => getScheduleAlerts(present.blocks, MOCK_TRAVEL_MINUTES),
-    [present.blocks],
-  );
-  const alertBlockIds = useMemo(() => getAlertBlockIds(alerts), [alerts]);
-
-  function handleAccept(id: string) {
-    const suggestion = present.suggestions.find(
-      (item) => item.id === id && item.status === 'pending',
-    );
-    if (!suggestion) return;
-
-    dispatch({
-      type: 'push',
-      next: {
-        blocks: [...present.blocks, suggestion.block],
-        suggestions: present.suggestions.map((item) =>
-          item.id === id ? { ...item, status: 'accepted' } : item,
-        ),
-      },
-    });
-    showToast({
-      message: 'Agendado',
-      action: {
-        label: 'Deshacer',
-        onAction: () => dispatch({ type: 'undo' }),
-      },
-    });
-  }
-
-  function handleDismiss(id: string) {
-    const suggestion = present.suggestions.find(
-      (item) => item.id === id && item.status === 'pending',
-    );
-    if (!suggestion) return;
-
-    dispatch({
-      type: 'push',
-      next: {
-        blocks: present.blocks,
-        suggestions: present.suggestions.map((item) =>
-          item.id === id ? { ...item, status: 'dismissed' } : item,
-        ),
-      },
-    });
-    showToast({
-      message: 'Descartado',
-      action: {
-        label: 'Deshacer',
-        onAction: () => dispatch({ type: 'undo' }),
-      },
-    });
-  }
+  const schedule = useSchedule();
 
   return (
     <AppLayout
       agentLabel={
-        alerts.length > 0 ? 'Avisos y sugerencias' : 'Sugerencias del agente'
+        schedule.alerts.length > 0
+          ? 'Avisos y sugerencias'
+          : 'Sugerencias del agente'
       }
       agentPanel={
         <AgentPanel
-          alerts={alerts}
-          suggestions={present.suggestions}
-          onAccept={handleAccept}
-          onDismiss={handleDismiss}
+          alerts={schedule.alerts}
+          suggestions={schedule.suggestions}
+          onAccept={schedule.acceptSuggestion}
+          onChangeSuggestion={schedule.openModifySuggestion}
+          onDismiss={schedule.dismissSuggestion}
         />
       }
     >
@@ -105,9 +36,11 @@ function AppShell() {
         <Route path="/">
           {() => (
             <CalendarScreen
-              blocks={present.blocks}
-              suggestions={present.suggestions}
-              alertBlockIds={alertBlockIds}
+              blocks={schedule.blocks}
+              suggestions={schedule.suggestions}
+              alertBlockIds={schedule.alertBlockIds}
+              onAddActivity={schedule.openCreate}
+              onSelectBlock={schedule.selectBlock}
             />
           )}
         </Route>
@@ -126,6 +59,17 @@ function AppShell() {
           )}
         </Route>
       </Switch>
+
+      <ScheduleDialog
+        state={schedule.dialogState}
+        blocks={schedule.blocks}
+        travelMatrix={MOCK_TRAVEL_MINUTES}
+        onClose={schedule.closeDialog}
+        onSaveCreate={schedule.createBlock}
+        onSaveEdit={schedule.editBlock}
+        onDelete={schedule.deleteBlock}
+        onSaveSuggestion={schedule.saveModifiedSuggestion}
+      />
     </AppLayout>
   );
 }

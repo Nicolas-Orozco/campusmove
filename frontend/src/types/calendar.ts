@@ -61,7 +61,11 @@ export interface CalendarBlock {
   origin: BlockOrigin;
 }
 
-export type SuggestionStatus = 'pending' | 'accepted' | 'dismissed';
+export type SuggestionStatus =
+  | 'pending'
+  | 'accepted'
+  | 'dismissed'
+  | 'modificada';
 
 export interface Suggestion {
   id: string;

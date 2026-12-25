@@ -31,6 +31,7 @@ export interface WeekCalendarProps {
   blocks: ReadonlyArray<CalendarBlock>;
   suggestions?: ReadonlyArray<Suggestion>;
   alertBlockIds?: ReadonlySet<string>;
+  onSelectBlock?: (block: CalendarBlock) => void;
 }
 
 const EMPTY_ALERT_IDS: ReadonlySet<string> = new Set();
@@ -39,6 +40,7 @@ export function WeekCalendar({
   blocks,
   suggestions = [],
   alertBlockIds = EMPTY_ALERT_IDS,
+  onSelectBlock,
 }: WeekCalendarProps) {
   const [activeDay, setActiveDay] = useState<Day>('LU');
   const pendingSuggestions = suggestions.filter(
@@ -88,6 +90,7 @@ export function WeekCalendar({
               proposals={pendingSuggestions}
               alertBlockIds={alertBlockIds}
               slotFlags={TIME_SLOTS}
+              onSelectBlock={onSelectBlock}
             />
           ))}
         </div>

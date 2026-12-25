@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../components/Button';
 import { Chip } from '../components/Chip';
+import { Dialog } from '../components/Dialog';
 import { Tabs } from '../components/Tabs';
 import { useToast } from '../components/Toast';
 import styles from './UiGalleryScreen.module.css';
@@ -17,6 +18,7 @@ export function UiGalleryScreen() {
   const [selectedChips, setSelectedChips] = useState<string[]>(['manana']);
   const [activeTab, setActiveTab] = useState<PreviewTab>('semana');
   const [demoCount, setDemoCount] = useState(0);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const { showToast } = useToast();
 
   function toggleChip(id: string) {
@@ -77,10 +79,10 @@ export function UiGalleryScreen() {
             Tarde
           </Chip>
           <Chip
-            selected={selectedChips.includes('remoto')}
-            onSelectedChange={() => toggleChip('remoto')}
+            selected={selectedChips.includes('virtual')}
+            onSelectedChange={() => toggleChip('virtual')}
           >
-            Remoto
+            Virtual
           </Chip>
           <Chip disabled>Inactivo</Chip>
         </div>
@@ -111,6 +113,29 @@ export function UiGalleryScreen() {
           </Button>
         </div>
         <p className={styles.note}>Acciones aplicadas: {demoCount}</p>
+      </section>
+
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>Dialog</h2>
+        <div className={styles.row}>
+          <Button variant="secondary" onClick={() => setDialogOpen(true)}>
+            Abrir diálogo
+          </Button>
+        </div>
+        <Dialog
+          open={dialogOpen}
+          onClose={() => setDialogOpen(false)}
+          title="Diálogo de prueba"
+        >
+          <p className={styles.note}>
+            Pulsa Esc o cierra este diálogo para devolver el foco al botón.
+          </p>
+          <div className={styles.row}>
+            <Button variant="secondary" onClick={() => setDialogOpen(false)}>
+              Cerrar
+            </Button>
+          </div>
+        </Dialog>
       </section>
     </div>
   );

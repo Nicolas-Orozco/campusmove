@@ -1,0 +1,65 @@
+.dialog {
+  width: min(100% - var(--space-8), 460px);
+  max-height: calc(100dvh - var(--space-8));
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+
+.dialog::backdrop {
+  background: var(--overlay);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.title {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-subhead);
+  font-weight: 600;
+  letter-spacing: var(--track-subhead);
+  line-height: var(--leading-tight);
+}
+
+.closeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-subtle);
+  font-family: var(--font);
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.body {
+  padding: var(--space-4);
+}
+
+@media (pointer: coarse) {
+  .closeButton {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

@@ -207,6 +207,18 @@
   flex-shrink: 0;
 }
 
+.interactive {
+  cursor: pointer;
+}
+
+.interactive:hover {
+  border-color: var(--hairline-strong);
+}
+
+.interactive.flexible:hover {
+  background: var(--surface-1);
+}
+
 .blockMeta {
   margin: 0;
   display: flex;

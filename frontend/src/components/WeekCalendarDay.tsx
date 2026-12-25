@@ -29,6 +29,7 @@ export interface WeekCalendarDayProps {
   proposals: ReadonlyArray<Suggestion>;
   alertBlockIds: ReadonlySet<string>;
   slotFlags: ReadonlyArray<{ minutes: number; isHour: boolean }>;
+  onSelectBlock?: (block: CalendarBlock) => void;
 }
 
 export function WeekCalendarDay({
@@ -38,6 +39,7 @@ export function WeekCalendarDay({
   proposals,
   alertBlockIds,
   slotFlags,
+  onSelectBlock,
 }: WeekCalendarDayProps) {
   const dayBlocks = blocks.filter((block) => block.day === day);
   const dayProposals = proposals.filter((item) => item.block.day === day);
@@ -72,6 +74,7 @@ export function WeekCalendarDay({
           key={block.id}
           block={block}
           hasAlert={alertBlockIds.has(block.id)}
+          onSelect={onSelectBlock}
           style={getVerticalStyle(block.start, block.end)}
         />
       ))}

@@ -8,6 +8,7 @@ export interface AgentPanelProps {
   alerts?: ReadonlyArray<ScheduleAlert>;
   suggestions: ReadonlyArray<Suggestion>;
   onAccept: (id: string) => void;
+  onChangeSuggestion: (id: string) => void;
   onDismiss: (id: string) => void;
 }
 
@@ -15,6 +16,7 @@ export function AgentPanel({
   alerts = [],
   suggestions,
   onAccept,
+  onChangeSuggestion,
   onDismiss,
 }: AgentPanelProps) {
   const pending = suggestions.filter((item) => item.status === 'pending');
@@ -75,7 +77,10 @@ export function AgentPanel({
                     >
                       Agendar
                     </Button>
-                    <Button variant="secondary" disabled title="Próximamente">
+                    <Button
+                      variant="secondary"
+                      onClick={() => onChangeSuggestion(suggestion.id)}
+                    >
                       Cambiar
                     </Button>
                     <Button
