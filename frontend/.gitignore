@@ -1,0 +1,6 @@
+# Logs & build output
+dist/
+dist-ssr/
+*.local
+coverage/
+.tsbuildinfo
