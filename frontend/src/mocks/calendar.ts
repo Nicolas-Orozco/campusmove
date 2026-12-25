@@ -1,30 +1,57 @@
-import type {
-  CalendarBlock,
-  Campus,
-  Suggestion,
-  TravelMatrix,
+import {
+  CAMPUS_LABELS,
+  type CalendarBlock,
+  type Suggestion,
+  type TravelMatrix,
 } from '../types/calendar';
 
 /**
- * MOCK DATA ONLY — Datos ficticios pero creíbles para desarrollo y demo.
- * NO representan horarios, códigos de curso ni tiempos de traslado reales de la UPC.
+ * Los nombres de campus (Monterrico, San Isidro, San Miguel, Villa, Virtual) son públicos.
+ * Los cursos, horarios, sugerencias y los minutos de traslado son ficticios (mock)
+ * y NO representan datos reales de la UPC.
  */
 
-export const MOCK_CAMPUS_LABELS: Record<Campus, string> = {
-  norte: 'Campus Norte (mock)',
-  centro: 'Campus Centro (mock)',
-  sur: 'Campus Sur (mock)',
-  remoto: 'Remoto',
-};
+export const MOCK_CAMPUS_LABELS = CAMPUS_LABELS;
 
 /**
- * Matriz mock de minutos estimados de traslado entre sedes ficticias.
+ * Matriz mock: minutos de traslado ficticios entre campus (no datos reales).
  */
 export const MOCK_TRAVEL_MINUTES: TravelMatrix = {
-  norte: { norte: 0, centro: 35, sur: 50, remoto: 0 },
-  centro: { norte: 35, centro: 0, sur: 25, remoto: 0 },
-  sur: { norte: 50, centro: 25, sur: 0, remoto: 0 },
-  remoto: { norte: 0, centro: 0, sur: 0, remoto: 0 },
+  monterrico: {
+    monterrico: 0,
+    'san-isidro': 35,
+    'san-miguel': 45,
+    villa: 50,
+    virtual: 0,
+  },
+  'san-isidro': {
+    monterrico: 35,
+    'san-isidro': 0,
+    'san-miguel': 30,
+    villa: 45,
+    virtual: 0,
+  },
+  'san-miguel': {
+    monterrico: 45,
+    'san-isidro': 30,
+    'san-miguel': 0,
+    villa: 55,
+    virtual: 0,
+  },
+  villa: {
+    monterrico: 50,
+    'san-isidro': 45,
+    'san-miguel': 55,
+    villa: 0,
+    virtual: 0,
+  },
+  virtual: {
+    monterrico: 0,
+    'san-isidro': 0,
+    'san-miguel': 0,
+    villa: 0,
+    virtual: 0,
+  },
 };
 
 /**
@@ -41,7 +68,7 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'LU',
     start: '08:00',
     end: '10:00',
-    campus: 'norte',
+    campus: 'monterrico',
     origin: 'import',
   },
   {
@@ -53,7 +80,7 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'MI',
     start: '08:00',
     end: '10:00',
-    campus: 'norte',
+    campus: 'monterrico',
     origin: 'import',
   },
   {
@@ -65,7 +92,7 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'VI',
     start: '10:00',
     end: '12:00',
-    campus: 'centro',
+    campus: 'san-isidro',
     origin: 'import',
   },
 
@@ -79,7 +106,7 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'LU',
     start: '11:00',
     end: '13:00',
-    campus: 'centro',
+    campus: 'san-isidro',
     origin: 'import',
   },
   {
@@ -91,7 +118,7 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'JU',
     start: '09:00',
     end: '11:00',
-    campus: 'centro',
+    campus: 'san-miguel',
     origin: 'import',
   },
 
@@ -105,7 +132,7 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'MA',
     start: '09:00',
     end: '11:00',
-    campus: 'norte',
+    campus: 'monterrico',
     origin: 'import',
   },
   {
@@ -117,7 +144,7 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'JU',
     start: '14:00',
     end: '16:00',
-    campus: 'sur',
+    campus: 'villa',
     origin: 'import',
   },
   {
@@ -129,12 +156,12 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'SA',
     start: '09:00',
     end: '11:00',
-    campus: 'norte',
+    campus: 'monterrico',
     origin: 'import',
   },
 
   // Comunicación académica (2 sesiones)
-  // Nota mock: MA 11:00 norte → 11:30 sur tiene 30 min frente a 50 min de traslado estimado.
+  // Traslado mock intencional: MA 11:00 Monterrico → 11:30 Villa (30 min libres, 50 de traslado).
   {
     id: 'blk-com-ma',
     kind: 'fixed',
@@ -144,7 +171,7 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'MA',
     start: '11:30',
     end: '13:00',
-    campus: 'sur',
+    campus: 'villa',
     origin: 'import',
   },
   {
@@ -156,7 +183,7 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'VI',
     start: '14:00',
     end: '15:30',
-    campus: 'remoto',
+    campus: 'virtual',
     origin: 'import',
   },
 
@@ -170,7 +197,7 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'MI',
     start: '14:00',
     end: '16:00',
-    campus: 'centro',
+    campus: 'san-isidro',
     origin: 'import',
   },
   {
@@ -182,7 +209,7 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'JU',
     start: '11:30',
     end: '13:00',
-    campus: 'centro',
+    campus: 'san-miguel',
     origin: 'import',
   },
 
@@ -195,7 +222,7 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'LU',
     start: '18:00',
     end: '19:30',
-    campus: 'centro',
+    campus: 'san-isidro',
     origin: 'manual',
   },
   {
@@ -206,7 +233,7 @@ export const MOCK_BLOCKS: ReadonlyArray<CalendarBlock> = [
     day: 'MI',
     start: '16:30',
     end: '18:00',
-    campus: 'remoto',
+    campus: 'virtual',
     origin: 'manual',
   },
 ];
@@ -223,7 +250,7 @@ export const MOCK_SUGGESTIONS: ReadonlyArray<Suggestion> = [
       day: 'JU',
       start: '16:30',
       end: '17:30',
-      campus: 'remoto',
+      campus: 'virtual',
       origin: 'agent',
     },
     reason:
@@ -241,7 +268,7 @@ export const MOCK_SUGGESTIONS: ReadonlyArray<Suggestion> = [
       day: 'VI',
       start: '16:00',
       end: '17:30',
-      campus: 'remoto',
+      campus: 'virtual',
       origin: 'agent',
     },
     reason:

@@ -24,7 +24,7 @@ Inter (`--font`, @fontsource-variable/inter); JetBrains Mono (`--font-mono`) sol
 - Tracking negativo solo desde 20px (`--track-*`). Horas con `font-variant-numeric: tabular-nums`.
 
 ## Componentes
-- **Botón primario:** `--primary`, texto `--on-primary`, 14/500, padding 8px 14px, `--radius-md`; hover `--primary-hover`. Uno por pantalla.
+- **Botón primario:** `--primary`, texto `--on-primary`, 14/500, padding 8px 14px, `--radius-md`; hover `--primary-hover`. Uno por contexto; en listas repetidas, secundario.
 - **Botón secundario:** `--surface-1` + borde `--hairline`. **Terciario:** transparente.
 - **Input:** `--surface-1`, borde `--hairline`, `--radius-md`, padding 8px 12px; foco `--focus-ring`.
 - **Panel / tarjeta:** `--surface-1`, borde `--hairline`, `--radius-lg`, padding 16–24px. Hover: `--surface-2`.

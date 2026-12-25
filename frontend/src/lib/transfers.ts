@@ -47,7 +47,7 @@ export function checkTransfer(
     };
   }
 
-  if (prev.campus === 'remoto' || next.campus === 'remoto') {
+  if (prev.campus === 'virtual' || next.campus === 'virtual') {
     return {
       feasible: true,
       availableMinutes,

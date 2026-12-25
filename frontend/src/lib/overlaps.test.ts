@@ -11,7 +11,7 @@ function makeBlock(overrides: Partial<CalendarBlock> = {}): CalendarBlock {
     day: 'LU',
     start: '08:00',
     end: '10:00',
-    campus: 'norte',
+    campus: 'monterrico',
     origin: 'import',
     ...overrides,
   };

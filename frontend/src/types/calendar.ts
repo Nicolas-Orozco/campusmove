@@ -17,7 +17,28 @@ export const DAY_LABELS: Record<Day, string> = {
   SA: 'Sáb',
 };
 
-export type Campus = 'norte' | 'centro' | 'sur' | 'remoto';
+export type Campus =
+  | 'monterrico'
+  | 'san-isidro'
+  | 'san-miguel'
+  | 'villa'
+  | 'virtual';
+
+export const CAMPUSES: ReadonlyArray<Campus> = [
+  'monterrico',
+  'san-isidro',
+  'san-miguel',
+  'villa',
+  'virtual',
+];
+
+export const CAMPUS_LABELS: Record<Campus, string> = {
+  monterrico: 'Monterrico',
+  'san-isidro': 'San Isidro',
+  'san-miguel': 'San Miguel',
+  villa: 'Villa',
+  virtual: 'Virtual',
+};
 
 export type CourseTag = 1 | 2 | 3 | 4 | 5 | 6;
 

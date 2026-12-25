@@ -1,7 +1,7 @@
 /**
  * Mocks provisionales tipados con el modelo de vista (`src/types/calendar.ts`).
  * Cuando `pnpm gen:api` genere `src/api/schema.d.ts`, el mapeo vivirá en `src/api/`.
- * Ningún dato aquí corresponde a información real de la UPC.
+ * Los nombres de campus son públicos; cursos, horarios y tiempos de traslado son ficticios (mock).
  */
 export {
   MOCK_BLOCKS,
