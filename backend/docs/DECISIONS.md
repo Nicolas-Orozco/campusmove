@@ -209,3 +209,15 @@ huella de contexto viven en PostgreSQL y se reservan bajo un cerrojo antes de in
 
 Cola `stately` con `singletonKey` por estudiante, barrido por cron y reintentos ante fallos
 transitorios. El mismo agente atiende chat y evaluaciones; cambia el conjunto de herramientas.
+
+## ADR-031 · Perfil adaptativo calculado, no almacenado
+
+Se deriva al leer de las decisiones explícitas, una evidencia por recomendación, con reglas
+deterministas. Evita contadores que se desincronicen. Restablecer guarda un punto de reinicio (`adaptive_reset`): el historial se conserva y deja de
+influir.
+
+## ADR-032 · Lo aprendido orienta, no restringe
+
+No cambia la elegibilidad. Ordena espacios, informa al agente sin llamadas extra y ajusta solo la
+duración proactiva. La duración estimada la limita por código; la petición del chat no se sobrescribe,
+pero respetarla depende del modelo.

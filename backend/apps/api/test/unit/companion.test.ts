@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, localTime, toInstant, weekday } from '../../src/modules/companion/clock.js';
+import { emptyProfile } from '../../src/modules/companion/profile.js';
 import { upcomingSlots } from '../../src/modules/companion/slots.js';
 import { validateDraft, type CompanionContext } from '../../src/modules/companion/tools.js';
 import type { Snapshot } from '../../src/modules/scheduling/runs.js';
@@ -72,6 +73,8 @@ describe('validación de una propuesta', () => {
     enabled: true,
     scheduleId: 's',
     open: [],
+    profile: emptyProfile(),
+    resetAt: null,
     snapshot,
     slots: upcomingSlots(snapshot, at(10), [], true),
     tasks: [

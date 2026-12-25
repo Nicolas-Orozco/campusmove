@@ -309,6 +309,13 @@ export function createAgentService(options: AgentServiceOptions) {
               state.newRuns,
               state.planRevision,
             );
+            const saved = (await options.companion?.saveChatDrafts(tx, userId, drafts)) ?? [];
+            // El texto del modelo puede darla por registrada: el aviso lo corrige.
+            if (saved.length < drafts.length) {
+              notices.push(
+                'La propuesta no se registró: algo cambió mientras respondía. Vuelve a pedirla.',
+              );
+            }
             const position = row.version * 2;
             await tx.insert(conversationMessage).values([
               { conversationId: id, position, role: 'user', content, notices: [] },
@@ -321,7 +328,7 @@ export function createAgentService(options: AgentServiceOptions) {
                 runId: newRun?.id ?? null,
               },
             ]);
-            return (await options.companion?.saveChatDrafts(tx, userId, drafts)) ?? [];
+            return saved;
           });
 
           return {

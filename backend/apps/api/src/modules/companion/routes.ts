@@ -5,6 +5,7 @@ import type { AppEnv } from '../../lib/http.js';
 import { errorResponses, jsonContent } from '../../lib/http.js';
 import { time } from '../scheduling/schema.js';
 import { recommendationSchema } from './schema.js';
+import { KINDS } from './tools.js';
 import type { CompanionService } from './service.js';
 
 const date = z.iso.date().openapi({ example: '2027-03-15' });
@@ -46,6 +47,26 @@ const freeSlots = z
     ),
   })
   .openapi('FreeSlots');
+const kind = z.enum(KINDS);
+const count = z.number().int().min(0);
+const profile = z
+  .object({
+    decisions: z.object({ accept: count, modify: count, dismiss: count }),
+    preferences: z.array(
+      z.object({
+        dimension: z.enum(['category', 'category_time', 'category_context', 'time']),
+        kind: kind.nullable(),
+        timeOfDay: z.enum(['morning', 'afternoon', 'evening']).nullable(),
+        context: z.enum(['pending_task', 'after_class', 'long_day']).nullable(),
+        value: z.enum(['preferred', 'less_preferred']),
+        samples: count,
+        score: z.number().min(-1).max(1),
+        description: z.string(),
+      }),
+    ),
+    durations: z.array(z.object({ kind, minutes: count, samples: count, description: z.string() })),
+  })
+  .openapi('AdaptiveProfile');
 const decision = z
   .discriminatedUnion('action', [
     z.strictObject({ action: z.literal('accept') }),
@@ -95,6 +116,22 @@ const openApp = createRoute({
     200: ok('Abiertas', z.object({ recommendations: z.array(recommendationSchema) })),
     ...errorResponses(401, 403),
   },
+});
+const getProfile = createRoute({
+  method: 'get',
+  path: '/api/companion/profile',
+  tags,
+  security,
+  summary: 'Preferencias aprendidas de las decisiones; orientan, no restringen',
+  responses: { 200: ok('Perfil', profile), ...errorResponses(401) },
+});
+const resetProfile = createRoute({
+  method: 'delete',
+  path: '/api/companion/profile',
+  tags,
+  security,
+  summary: 'Reinicia lo aprendido; el historial de decisiones se conserva',
+  responses: { 204: { description: 'Restablecido' }, ...errorResponses(401, 403) },
 });
 const getFreeSlots = createRoute({
   method: 'get',
@@ -186,6 +223,11 @@ export function registerCompanionRoutes(
     c.json(await companion.setSettings(c.get('userId'), c.req.valid('json')), 200),
   );
   app.openapi(openApp, async (c) => c.json(await companion.open(c.get('userId')), 200));
+  app.openapi(getProfile, async (c) => c.json(await companion.getProfile(c.get('userId')), 200));
+  app.openapi(resetProfile, async (c) => {
+    await companion.resetProfile(c.get('userId'));
+    return c.body(null, 204);
+  });
   app.openapi(getFreeSlots, async (c) => c.json(await companion.freeSlots(c.get('userId')), 200));
   app.openapi(listTasks, async (c) =>
     c.json({ tasks: await companion.listTasks(c.get('userId')) }, 200),

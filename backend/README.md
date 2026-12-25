@@ -4,7 +4,7 @@ Backend de CampusMove, un MVP para la hackathon CosmoHacks: un sistema agéntico
 universitarios flexibles a partir de las secciones disponibles en matrícula (inicialmente, pregrado
 de la UPC) y acompaña al estudiante durante el semestre.
 
-**Estado:** Hito 4: el agente acompaña durante el semestre y sugiere actividades en espacios libres.
+**Estado:** Hito 5: las sugerencias se adaptan a lo que el estudiante acepta, cambia o descarta.
 
 ## Requisitos
 
@@ -64,6 +64,7 @@ PUT  /api/companion               { enabled, periodStart, periodEnd }  -> acompa
 POST /api/tasks                   { title, dueDate?, priority? }       -> pendiente
 POST /api/companion/open          (al abrir la aplicación)             -> recomendaciones abiertas
 POST /api/recommendations/{id}/decision   { action }                   -> accept, modify, dismiss
+GET, DELETE /api/companion/profile                                     -> ver o reiniciar lo aprendido
 ```
 
 Las incidencias con `severity: "error"` impiden confirmar; las `warning` solo informan.
@@ -88,6 +89,7 @@ responde `503` o `504` si el motor está saturado o tarda demasiado.
 | `pnpm bench`            | Benchmark del motor con catálogos sintéticos        |
 | `pnpm smoke:agent`      | Recorrido del agente con Gemini real (manual)       |
 | `pnpm smoke:companion`  | Acompañamiento con Gemini real (manual)             |
+| `pnpm smoke:adaptive`   | Personalización con Gemini real (manual)            |
 | `pnpm format`           | Aplica Prettier                                     |
 | `pnpm db:down`          | Detiene PostgreSQL y conserva los datos             |
 | `pnpm db:logs`          | Logs de PostgreSQL                                  |
@@ -135,5 +137,5 @@ detiene). Tras actualizar, ejecuta `pnpm db:migrate`; pg-boss crea su propio esq
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Decisiones técnicas](docs/DECISIONS.md)
 - [Roadmap](docs/ROADMAP.md)
-- Planes y criterios de aceptación: [Hito 0](docs/plans/HITO_0.md), [Hito 1](docs/plans/HITO_1.md), [Hito 2](docs/plans/HITO_2.md), [Hito 3](docs/plans/HITO_3.md), [Hito 4](docs/plans/HITO_4.md)
+- Planes y criterios de aceptación: [Hito 0](docs/plans/HITO_0.md), [Hito 1](docs/plans/HITO_1.md), [Hito 2](docs/plans/HITO_2.md), [Hito 3](docs/plans/HITO_3.md), [Hito 4](docs/plans/HITO_4.md), [Hito 5](docs/plans/HITO_5.md)
 - [Reglas para agentes y colaboradores](AGENTS.md)

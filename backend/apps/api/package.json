@@ -14,6 +14,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "smoke:agent": "tsx --conditions=@campusmove/source --env-file-if-exists=../../.env smoke/agent.ts",
     "smoke:companion": "tsx --conditions=@campusmove/source --env-file-if-exists=../../.env smoke/companion.ts",
+    "smoke:adaptive": "tsx --conditions=@campusmove/source --env-file-if-exists=../../.env smoke/adaptive.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate.ts",
     "openapi": "tsx --conditions=@campusmove/source scripts/write-openapi.ts"
