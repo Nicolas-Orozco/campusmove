@@ -18,6 +18,8 @@ Reglas:
 - Copia días, horas, modalidades y códigos tal como están escritos, sin convertirlos.
 - Agrupa por curso y sección. Una sección puede tener varias sesiones (por ejemplo, teoría y
   laboratorio); todas van dentro de la misma sección.
+- La modalidad de una sesión solo se indica si la fuente la escribe para esa sesión; no copies en
+  ella la modalidad de la sección.
 - Si una sección aparece en dos fuentes con datos distintos, repórtala dos veces, una por fuente.
 - En sources indica de qué fuente salió cada sección.
 - Si no hay ninguna sección de matrícula, devuelve courses vacío.`;

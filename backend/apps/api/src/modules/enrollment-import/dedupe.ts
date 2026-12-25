@@ -24,6 +24,7 @@ function sameSession(a: Session, b: Session): boolean {
     a.asynchronous === b.asynchronous &&
     JSON.stringify(a.raw) === JSON.stringify(b.raw) &&
     compatible(a.type, b.type) &&
+    compatible(a.modality, b.modality) &&
     compatible(text(a.location), text(b.location)) &&
     compatible(text(a.frequency), text(b.frequency))
   );
@@ -42,6 +43,7 @@ function mergeSessions(a: Session[], b: Session[]): Session[] | null {
     merged[at] = {
       ...match,
       type: match.type ?? session.type,
+      modality: match.modality ?? session.modality,
       location: match.location ?? session.location,
       frequency: match.frequency ?? session.frequency,
     };

@@ -31,8 +31,22 @@ function issuesFor(draft: Draft, notes: Issue[]): Issue[] {
   ];
 }
 
+/** Los borradores anteriores a la modalidad por sesión no traen el campo. */
+function storedDraft(value: unknown): Draft {
+  const draft = value as Draft;
+  return {
+    courses: draft.courses.map((course) => ({
+      ...course,
+      sections: course.sections.map((section) => ({
+        ...section,
+        sessions: section.sessions.map((s) => ({ ...s, modality: s.modality ?? null })),
+      })),
+    })),
+  };
+}
+
 function toImport(row: Row, catalogId: string | null) {
-  const draft = row.draft as Draft;
+  const draft = storedDraft(row.draft);
   return {
     id: row.id,
     status: row.status,
@@ -148,7 +162,7 @@ export function createImportService({
           .for('update');
         if (!row || row.status !== 'draft' || row.version !== version) return null;
 
-        const draft = row.draft as Draft;
+        const draft = storedDraft(row.draft);
         const errors = validateDraft(draft).filter((issue) => issue.severity === 'error');
         if (errors.length > 0) {
           throw new AppError(

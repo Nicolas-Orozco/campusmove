@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   boolean,
   index,
@@ -6,6 +7,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -160,9 +162,91 @@ export const catalogSession = pgTable(
     startTime: text(),
     endTime: text(),
     type: text({ enum: ['teoria', 'practica', 'laboratorio'] }),
+    modality: text({ enum: ['presencial', 'virtual'] }),
     location: text(),
     frequency: text(),
     asynchronous: boolean().notNull().default(false),
   },
   (table) => [index().on(table.sectionId)],
+);
+
+// --- Agente y horarios -------------------------------------------------------
+
+export const conversation = pgTable(
+  'conversation',
+  {
+    id: id(),
+    userId: userId(),
+    catalogId: uuid()
+      .notNull()
+      .references(() => catalog.id, { onDelete: 'cascade' }),
+    plan: jsonb().notNull(),
+    planRevision: integer().notNull().default(1),
+    pendingChange: jsonb(),
+    proposal: jsonb(),
+    version: integer().notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index().on(table.userId, table.updatedAt), index().on(table.catalogId)],
+);
+
+export const conversationMessage = pgTable(
+  'conversation_message',
+  {
+    id: id(),
+    conversationId: uuid()
+      .notNull()
+      .references(() => conversation.id, { onDelete: 'cascade' }),
+    position: position(),
+    role: text({ enum: ['user', 'assistant'] }).notNull(),
+    content: text().notNull(),
+    notices: jsonb().notNull(),
+    runId: uuid(),
+    createdAt: createdAt(),
+  },
+  (table) => [uniqueIndex().on(table.conversationId, table.position)],
+);
+
+export const scheduleRun = pgTable(
+  'schedule_run',
+  {
+    id: id(),
+    userId: userId(),
+    conversationId: uuid()
+      .notNull()
+      .references(() => conversation.id, { onDelete: 'cascade' }),
+    catalogId: uuid()
+      .notNull()
+      .references(() => catalog.id, { onDelete: 'cascade' }),
+    planRevision: integer().notNull(),
+    input: jsonb().notNull(),
+    result: jsonb().notNull(),
+    supersededAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (table) => [index().on(table.conversationId), index().on(table.userId)],
+);
+
+export const confirmedSchedule = pgTable(
+  'confirmed_schedule',
+  {
+    id: id(),
+    userId: userId(),
+    // Sin borrado en cascada: la decisión del estudiante sobrevive al catálogo.
+    catalogId: uuid().references(() => catalog.id, { onDelete: 'set null' }),
+    runId: uuid().references(() => scheduleRun.id, { onDelete: 'set null' }),
+    rank: integer().notNull(),
+    snapshot: jsonb().notNull(),
+    status: text({ enum: ['active', 'replaced'] })
+      .notNull()
+      .default('active'),
+    confirmedAt: createdAt(),
+  },
+  (table) => [
+    index().on(table.userId, table.confirmedAt),
+    uniqueIndex()
+      .on(table.userId)
+      .where(sql`status = 'active'`),
+  ],
 );

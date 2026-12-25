@@ -9,21 +9,21 @@ export const SCHEDULE_LIMITS = {
   requestBytes: 64 * 1024,
 } as const;
 
-const time = z
+export const time = z
   .string()
   .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
   .openapi({ example: '08:00' });
-const place = z.string().trim().min(1).max(200);
+export const place = z.string().trim().min(1).max(200);
 const modality = z.enum(MODALITIES);
 const day = z.enum(DAYS);
 
-const interval = z
+export const interval = z
   .strictObject({ day, start: time, end: time })
   .refine((value) => value.start < value.end, 'El inicio debe ser anterior al fin.')
   .openapi('Interval');
 const intervals = z.array(interval).max(SCHEDULE_LIMITS.intervals);
 
-const commitment = z
+export const commitment = z
   .strictObject({ day, start: time, end: time, place: place.optional() })
   .refine((value) => value.start < value.end, 'El inicio debe ser anterior al fin.')
   .openapi('Commitment');
@@ -34,7 +34,7 @@ const strength = {
   weight: z.number().int().min(1).max(10).default(1),
 };
 
-const preference = z
+export const preference = z
   .discriminatedUnion('type', [
     z.strictObject({
       type: z.literal('shift'),
@@ -68,25 +68,21 @@ const preference = z
   ])
   .openapi('Preference');
 
+export const courseChoice = z.strictObject({
+  courseId: z.uuid(),
+  modalities: z.array(modality).min(1).max(MODALITIES.length).optional(),
+});
+
+export const travelTime = z.strictObject({ from: place, to: place, minutes: minutes(1440) });
+
 export const scheduleRequestSchema = z
   .strictObject({
     catalogId: z.uuid(),
-    courses: z
-      .array(
-        z.strictObject({
-          courseId: z.uuid(),
-          modalities: z.array(modality).min(1).max(MODALITIES.length).optional(),
-        }),
-      )
-      .min(1)
-      .max(SCHEDULE_LIMITS.courses),
+    courses: z.array(courseChoice).min(1).max(SCHEDULE_LIMITS.courses),
     availability: intervals.min(1),
     commitments: z.array(commitment).max(SCHEDULE_LIMITS.intervals).default([]),
     protectedBlocks: intervals.default([]),
-    travelTimes: z
-      .array(z.strictObject({ from: place, to: place, minutes: minutes(1440) }))
-      .max(SCHEDULE_LIMITS.travelTimes)
-      .default([]),
+    travelTimes: z.array(travelTime).max(SCHEDULE_LIMITS.travelTimes).default([]),
     homePlace: place.optional(),
     remotePlace: place.optional(),
     preferences: z.array(preference).max(6).default([]),

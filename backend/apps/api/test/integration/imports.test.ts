@@ -5,6 +5,8 @@ import { createApp } from '../../src/app.js';
 import { createDatabase } from '../../src/db/client.js';
 import { runMigrations } from '../../src/db/migrations.js';
 import { createPool } from '../../src/db/pool.js';
+import type { AgentService } from '../../src/modules/agent/service.js';
+import type { RunService } from '../../src/modules/scheduling/runs.js';
 import { AppError } from '../../src/lib/errors.js';
 import { createAuth } from '../../src/modules/auth/auth.js';
 import type { Extraction } from '../../src/modules/enrollment-import/extraction-schema.js';
@@ -57,6 +59,8 @@ beforeAll(async () => {
       getCatalog: (userId, id) => imports.getCatalog(userId, id),
       engine: engines.run,
     }),
+    agent: {} as AgentService,
+    runs: {} as RunService,
     frontendOrigins: [ORIGIN],
   });
 });

@@ -33,6 +33,7 @@ export const extractionSchema = z.object({
               end: read.describe('Hora de fin tal como está escrita'),
               type: read.describe('Teoría, práctica o laboratorio, solo si se indica'),
               location: read.describe('Aula o ambiente'),
+              modality: read.describe('Presencial o virtual, solo si se indica para esta sesión'),
               frequency: read,
               asynchronous: z.boolean().describe('true solo si se indica que es asíncrona'),
             }),

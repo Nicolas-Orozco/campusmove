@@ -10,6 +10,7 @@ export const session = (patch: Partial<Session> = {}): Session => ({
   end: '10:00',
   type: 'Teoría',
   location: null,
+  modality: null,
   frequency: null,
   asynchronous: false,
   ...patch,

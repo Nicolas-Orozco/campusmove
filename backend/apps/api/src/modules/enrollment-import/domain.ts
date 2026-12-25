@@ -11,6 +11,7 @@ export const DAYS = [
   'domingo',
 ] as const;
 export const MODALITIES = ['presencial', 'virtual', 'hibrida'] as const;
+export const SESSION_MODALITIES = ['presencial', 'virtual'] as const;
 export const SESSION_TYPES = ['teoria', 'practica', 'laboratorio'] as const;
 
 export const LIMITS = {
@@ -46,6 +47,8 @@ export const sessionSchema = z
     start: time,
     end: time,
     type: z.enum(SESSION_TYPES).nullable(),
+    /** Solo si la fuente la indica para esta sesión; `null` en catálogos anteriores. */
+    modality: z.enum(SESSION_MODALITIES).nullable().default(null),
     location: shortText,
     frequency: shortText,
     asynchronous: z.boolean(),

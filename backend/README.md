@@ -4,7 +4,7 @@ Backend de CampusMove, un MVP para la hackathon CosmoHacks: un sistema agéntico
 universitarios flexibles a partir de las secciones disponibles en matrícula (inicialmente, pregrado
 de la UPC) y acompaña al estudiante durante el semestre.
 
-**Estado:** Hito 2: generación determinista de horarios a partir del catálogo confirmado.
+**Estado:** Hito 3: agente conversacional que configura, genera y refina horarios.
 
 ## Requisitos
 
@@ -12,8 +12,8 @@ de la UPC) y acompaña al estudiante durante el semestre.
 - pnpm 10.22.0 (`corepack enable` usa la versión fijada en `package.json`).
 - Docker con Docker Compose, con el daemon en ejecución.
 
-Solo la extracción necesita `GOOGLE_API_KEY`; sin ella, `POST /api/imports` responde `503` y todo lo
-demás funciona. Las pruebas automatizadas no llaman a ningún LLM.
+La extracción y el agente necesitan `GOOGLE_API_KEY`; sin ella, importar y enviar mensajes responden
+`503` y todo lo demás funciona. Las pruebas automatizadas no llaman a ningún LLM.
 
 ## Puesta en marcha
 
@@ -56,6 +56,10 @@ PUT  /api/imports/{id}/draft      { version, draft }                   -> borrad
 POST /api/imports/{id}/confirm    { version }                          -> { catalogId }
 GET  /api/catalogs/{id}           catálogo confirmado
 POST /api/schedules/generate      cursos, disponibilidad y preferencias -> hasta 5 horarios
+POST /api/conversations           { catalogId }                        -> conversación
+POST /api/conversations/{id}/messages   { content }                    -> reply, run, plan, avisos
+POST /api/conversations/{id}/changes/{changeId}   { approve }          -> aplica una relajación
+POST /api/schedules/confirm       { runId, rank }                      -> horario confirmado
 ```
 
 Las incidencias con `severity: "error"` impiden confirmar; las `warning` solo informan.
@@ -78,6 +82,7 @@ responde `503` o `504` si el motor está saturado o tarda demasiado.
 | `pnpm db:generate`      | Genera una migración desde `src/db/schema.ts`       |
 | `pnpm openapi`          | Regenera `docs/openapi.json`                        |
 | `pnpm bench`            | Benchmark del motor con catálogos sintéticos        |
+| `pnpm smoke:agent`      | Recorrido del agente con Gemini real (manual)       |
 | `pnpm format`           | Aplica Prettier                                     |
 | `pnpm db:down`          | Detiene PostgreSQL y conserva los datos             |
 | `pnpm db:logs`          | Logs de PostgreSQL                                  |
@@ -101,11 +106,23 @@ issue ni en un chat. `.env` está ignorado por Git; si una clave se expone, rev�
 El modelo por defecto es `gemini-3.5-flash-lite`; se cambia con `GEMINI_MODEL`. En el nivel gratuito,
 Google usa los datos para mejorar sus productos: **no envíes datos de estudiantes reales** con él.
 
+## Agente
+
+`POST /api/conversations/{id}/messages` devuelve el texto del agente y, aparte, datos estructurados.
+El frontend representa horarios, preferencias, restricciones y advertencias con los datos
+estructurados, nunca analizando `reply`; pide aprobación cuando llega `pendingChange` y confirma solo
+desde `proposal` con un botón propio ([contrato](docs/plans/HITO_3.md#contrato-para-el-frontend)). Confirmar en CampusMove no
+matricula en la UPC.
+
+`pnpm smoke:agent` recorre extracción, conversación y confirmación con Gemini real y datos ficticios
+(requiere `pnpm db:up`; usa una base desechable). Espacia los turnos 30 s por la cuota de la clave
+gratuita; dura unos 3 minutos. Con esa cuota, varios usuarios a la vez reciben `503`.
+
 ## Documentación
 
 - [Producto](docs/PRODUCT.md)
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Decisiones técnicas](docs/DECISIONS.md)
 - [Roadmap](docs/ROADMAP.md)
-- Planes y criterios de aceptación: [Hito 0](docs/plans/HITO_0.md), [Hito 1](docs/plans/HITO_1.md), [Hito 2](docs/plans/HITO_2.md)
+- Planes y criterios de aceptación: [Hito 0](docs/plans/HITO_0.md), [Hito 1](docs/plans/HITO_1.md), [Hito 2](docs/plans/HITO_2.md), [Hito 3](docs/plans/HITO_3.md)
 - [Reglas para agentes y colaboradores](AGENTS.md)

@@ -1,4 +1,6 @@
 import { createApp } from '../../src/app.js';
+import type { AgentService } from '../../src/modules/agent/service.js';
+import type { RunService } from '../../src/modules/scheduling/runs.js';
 import type { ImportService } from '../../src/modules/enrollment-import/service.js';
 import type { SchedulingService } from '../../src/modules/scheduling/service.js';
 
@@ -12,5 +14,7 @@ export function testApp(checkDatabase: () => Promise<boolean>) {
     },
     imports: {} as ImportService,
     scheduling: {} as SchedulingService,
+    agent: {} as AgentService,
+    runs: {} as RunService,
   });
 }

@@ -177,3 +177,20 @@ significa terminar el hilo. No requiere dependencias ni procesos aparte.
 
 Se poda solo si la cota es estrictamente peor que la K-ésima solución, así que el resultado es el de
 la búsqueda completa. `freeTime` no tiene cota útil segura y se acota por 1.
+
+## ADR-025 · Un único agente con `createAgent`
+
+Un agente de LangChain con ocho herramientas sobre los servicios del dominio; sin subagentes. Los
+límites por turno van en un middleware propio porque los tipos de los de LangGraph no resuelven con
+esta combinación de Zod (ver ADR-006). Los hitos siguientes añaden herramientas.
+
+## ADR-026 · Las garantías no dependen del prompt
+
+No existe herramienta de confirmación. Las relajaciones se detectan con código y esperan aprobación
+por API. El texto del modelo se contrasta (horas, puntuaciones, confirmaciones, avisos de traslado)
+y los horarios se entregan como datos estructurados.
+
+## ADR-027 · Memoria: borrador y mensajes, sin trazas de herramientas
+
+El contexto de un turno es el borrador, si hay búsqueda vigente y los últimos 12 mensajes. No se
+guardan llamadas ni razonamiento del modelo, y nada se comparte entre conversaciones.
