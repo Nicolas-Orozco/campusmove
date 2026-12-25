@@ -219,4 +219,5 @@ influir.
 ## ADR-032 · Lo aprendido orienta, no restringe
 
 No cambia la elegibilidad. Ordena espacios, informa al agente sin llamadas extra y ajusta solo la
-duración proactiva. La petición del chat y la duración estimada prevalecen.
+duración proactiva. La duración estimada la limita por código; la petición del chat no se sobrescribe,
+pero respetarla depende del modelo.

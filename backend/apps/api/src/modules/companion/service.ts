@@ -162,7 +162,10 @@ export function createCompanionService(options: CompanionOptions) {
   }
 
   /** Se calcula al leer: no hay un perfil guardado que pueda desincronizarse. */
-  async function profileOf(executor: Executor, userId: string): Promise<Profile> {
+  async function profileOf(
+    executor: Executor,
+    userId: string,
+  ): Promise<{ profile: Profile; resetAt: number | null }> {
     const since = new Date(now().getTime() - PROFILE_RULES.maxAgeDays * 86_400_000);
     const [reset] = await executor
       .select()
@@ -185,7 +188,7 @@ export function createCompanionService(options: CompanionOptions) {
       const { start, minutes } = value as { start: string; minutes: number };
       return { start: toMinutes(start), minutes };
     };
-    return buildProfile(
+    const profile = buildProfile(
       rows.map(({ decision, item }) => ({
         recommendationId: item.id,
         kind: item.kind,
@@ -197,6 +200,7 @@ export function createCompanionService(options: CompanionOptions) {
       })),
       now(),
     );
+    return { profile, resetAt: reset?.resetAt.getTime() ?? null };
   }
 
   async function read(executor: Executor, userId: string) {
@@ -248,7 +252,7 @@ export function createCompanionService(options: CompanionOptions) {
           )
         : [],
       tasks,
-      profile: await profileOf(executor, userId),
+      ...(await profileOf(executor, userId)),
     };
     const open = recent.filter((r) => stateOf(r, context.scheduleId, openIds) === 'active');
     context.open = open.map(({ date, title }) => ({ date, title }));
@@ -290,6 +294,8 @@ export function createCompanionService(options: CompanionOptions) {
     const slot = context.slots.find((s) => s.date === draft.slot.date && s.end === draft.slot.end);
     const taskStillOpen = !draft.taskId || context.tasks.some((t) => t.id === draft.taskId);
     if (
+      // El estudiante reinició lo aprendido mientras se generaba con ello.
+      (draft.learnedSince !== undefined && draft.learnedSince !== context.resetAt) ||
       !context.enabled ||
       context.scheduleId !== draft.scheduleId ||
       !slot ||
@@ -449,16 +455,20 @@ export function createCompanionService(options: CompanionOptions) {
     notify,
 
     async getProfile(userId: string) {
-      return profileOf(db, userId);
+      return (await profileOf(db, userId)).profile;
     },
 
     /** Marca un punto de reinicio: se vuelve a aprender solo de lo que se decida después. */
     async resetProfile(userId: string) {
-      const resetAt = now();
-      await db
-        .insert(adaptiveReset)
-        .values({ userId, resetAt })
-        .onConflictDoUpdate({ target: adaptiveReset.userId, set: { resetAt } });
+      await db.transaction(async (tx) => {
+        // El mismo cerrojo que al guardar: una recomendación no puede colarse tras el reinicio.
+        await lock(tx, `companion:${userId}`);
+        const resetAt = now();
+        await tx
+          .insert(adaptiveReset)
+          .values({ userId, resetAt })
+          .onConflictDoUpdate({ target: adaptiveReset.userId, set: { resetAt } });
+      });
     },
 
     async getSettings(userId: string) {

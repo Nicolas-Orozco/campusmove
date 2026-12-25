@@ -74,6 +74,7 @@ describe('validación de una propuesta', () => {
     scheduleId: 's',
     open: [],
     profile: emptyProfile(),
+    resetAt: null,
     snapshot,
     slots: upcomingSlots(snapshot, at(10), [], true),
     tasks: [

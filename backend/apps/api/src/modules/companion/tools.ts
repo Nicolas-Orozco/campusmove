@@ -31,6 +31,8 @@ export interface CompanionContext {
   slots: Slot[];
   tasks: OpenTask[];
   profile: Profile;
+  /** Reinicio vigente al calcular el perfil. */
+  resetAt: number | null;
 }
 
 export interface Draft {
@@ -41,6 +43,8 @@ export interface Draft {
   reason: string;
   minutes: number;
   taskId: string | null;
+  /** Presente si se generó con preferencias aprendidas: el reinicio vigente entonces. */
+  learnedSince?: number | null;
 }
 
 export const describeSlot = (slot: Slot) => ({
@@ -113,6 +117,7 @@ export function validateDraft(
     reason,
     minutes,
     taskId: task?.id ?? null,
+    ...(hints(context.profile).length > 0 && { learnedSince: context.resetAt }),
   };
 }
 

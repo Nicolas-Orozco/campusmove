@@ -9,7 +9,8 @@ llamadas al modelo para aprender.
 ## Principio
 
 Lo aprendido **orienta**, nunca obliga. No crea restricciones, no cambia elegibilidad, horarios ni
-compromisos, y lo que el estudiante declara o pide prevalece.
+compromisos. Lo declarado (descansos, compromisos, duración estimada) prevalece por código; lo que el
+estudiante pide en el chat se deja en manos del modelo, sin que el sistema lo sobrescriba.
 
 ## Arquitectura
 
@@ -63,16 +64,18 @@ sugirió (`after_class`, `long_day`, `pending_task`), que desde ahora se guardan
 
 ## Aplicación
 
-| Dónde              | Efecto                                                                   |
-| ------------------ | ------------------------------------------------------------------------ |
-| Elegibilidad       | Ninguno                                                                  |
-| Orden de espacios  | En la evaluación proactiva, los momentos menos preferidos pasan al final |
-| Agente             | Recibe frases cortas junto con los espacios; puede no sugerir nada       |
-| Duración proactiva | El código usa la preferida, sin pasar del espacio ni de la estimada      |
-| Chat               | Solo orienta: lo que pida el estudiante manda, también la duración       |
+| Dónde              | Efecto                                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| Elegibilidad       | Ninguno                                                                                 |
+| Orden de espacios  | En la evaluación proactiva, los momentos menos preferidos pasan al final                |
+| Agente             | Recibe frases cortas junto con los espacios; puede no sugerir nada                      |
+| Duración proactiva | El código usa la preferida, sin pasar del espacio ni de la estimada                     |
+| Chat               | Solo orienta: el código no cambia la duración; interpretar lo pedido es cosa del modelo |
 
-Prevalece lo explícito: clases, compromisos y descansos (no se tocan), la petición del chat, la
-duración estimada y la prioridad de un pendiente. No existe aún un registro aparte de preferencias
+Por código prevalecen las clases, compromisos y descansos (no se tocan) y la duración estimada de un
+pendiente. La petición del chat prevalece porque nada la sobrescribe, pero **respetar una duración
+pedida en lenguaje natural no es una garantía determinista**: depende del modelo, y solo lo respalda
+el smoke test. No existe aún un registro aparte de preferencias
 de actividades declaradas.
 
 No hay llamadas nuevas a Gemini: en la evaluación proactiva el perfil va en el mismo mensaje y en el
@@ -95,6 +98,14 @@ chat dentro de `get_free_slots`.
   decisión nueva, no las antiguas.
 - Reiniciar otra vez mueve el punto al momento actual.
 
+### Reinicio durante una generación
+
+Si el reinicio llega mientras Gemini responde y la generación usaba preferencias aprendidas, **su
+propuesta no se guarda**. Se comprueba al guardar, con el mismo cerrojo por estudiante que toma el
+reinicio. La evaluación proactiva queda `stale` (y cuenta para la espera y los topes); en el chat el
+turno responde con normalidad y añade un aviso de que la propuesta no se registró, aunque el texto
+del modelo pueda darla por hecha. Sin nada aprendido, la sugerencia se guarda igual.
+
 ## Contratos
 
 Exigen sesión; cada estudiante solo ve lo suyo.
@@ -110,7 +121,8 @@ Exigen sesión; cada estudiante solo ve lo suyo.
 2. Modificar la duración tres veces cambia la siguiente sugerencia proactiva.
 3. Los descartes afectan solo a su contexto; ignorar no cambia nada.
 4. Repetir decisiones sobre una recomendación cuenta una vez.
-5. Lo explícito prevalece; la elegibilidad no cambia.
+5. Lo declarado prevalece por código; la elegibilidad no cambia. Lo pedido en el chat se comprueba
+   con el smoke.
 6. Restablecer vacía el perfil sin borrar el historial, se puede volver a aprender y solo afecta a
    quien lo pide.
 7. El mismo número de llamadas al modelo que antes.
@@ -122,7 +134,7 @@ Verificado el 2026-12-25.
 
 | Comprobación                           | Resultado                                   |
 | -------------------------------------- | ------------------------------------------- |
-| `pnpm check` en Node 22.22.2 y 22.18.0 | 164 unitarias y 63 de integración correctas |
+| `pnpm check` en Node 22.22.2 y 22.18.0 | 164 unitarias y 66 de integración correctas |
 | `pnpm smoke:adaptive` (Gemini real)    | 3 de 3 corridas correctas                   |
 | `pnpm smoke:companion` (regresión)     | Correcto                                    |
 
@@ -137,7 +149,8 @@ Mismo escenario, con datos sintéticos, sin historial y con tres decisiones prev
 | Descartó tres veces estudiar      | Avanzar el pendiente   | Descanso una vez; nada las otras dos |
 | Aprendido 30, pide 60 en el chat  | —                      | Registra **60**                      |
 
-Solo la primera y la última son garantías del código. Las otras dos dependen del modelo.
+Solo la primera fila es una garantía del código. Las demás dependen del modelo, incluida la duración
+pedida en el chat, que el smoke respalda pero no garantiza.
 
 Llamadas al modelo: 1 o 2 por evaluación y 3 en el chat, las mismas que antes. El perfil no añade
 ninguna.

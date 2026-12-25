@@ -222,3 +222,97 @@ describe('restablecimiento', () => {
     expect(await profileOf(other.cookie)).toEqual(before);
   });
 });
+
+describe('restablecimiento durante una generación', () => {
+  /** Detiene el modelo en su respuesta número `call`, reinicia el perfil y lo deja terminar. */
+  async function resetWhilePaused<T>(
+    model: typeof env.model,
+    call: number,
+    cookie: string,
+    generation: () => Promise<T>,
+  ): Promise<T> {
+    const generate = model._generate.bind(model);
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let paused = () => {};
+    const reached = new Promise<void>((resolve) => (paused = resolve));
+    let calls = 0;
+    model._generate = async (messages) => {
+      calls += 1;
+      if (calls === call) {
+        paused();
+        await gate;
+      }
+      return generate(messages);
+    };
+    try {
+      const running = generation();
+      await reached;
+      const reset = await env.call(cookie, 'DELETE', '/api/companion/profile');
+      expect(reset.status).toBe(204);
+      release();
+      return await running;
+    } finally {
+      model._generate = generate;
+    }
+  }
+  const decisions = async (userId: string) =>
+    (
+      await env.pool.query<{ id: string }>(
+        'select id from recommendation_decision where user_id = $1 order by id',
+        [userId],
+      )
+    ).rows;
+
+  it('la evaluación proactiva descarta lo generado con el perfil anterior', async () => {
+    const who = await fixtures.student();
+    for (const index of [0, 1, 2]) await week(who, index, shorten);
+    const stored = await decisions(who.userId);
+
+    env.clock.now = lima(22, '10:30');
+    env.companionModel.script = propose('2027-03-22@10:30', { minutes: 90 });
+    const result = await resetWhilePaused(env.companionModel, 1, who.cookie, () =>
+      env.companion.evaluate(who.userId, 'app_open'),
+    );
+    expect(result).toEqual({ status: 'stale' });
+    expect(await fixtures.recommendations(who.cookie)).toHaveLength(3);
+    expect(await decisions(who.userId)).toEqual(stored);
+  });
+
+  it('el chat no registra la propuesta y lo avisa', async () => {
+    const who = await fixtures.student();
+    for (const index of [0, 1, 2]) await week(who, index, shorten);
+    const stored = await decisions(who.userId);
+
+    env.clock.now = lima(22, '10:30');
+    env.model.script = [
+      { tool: 'get_free_slots' },
+      propose('2027-03-22@10:30', { minutes: 30 })[0] as Step,
+      'Te propongo repasar.',
+    ];
+    // Se pausa en la última respuesta: el agente ya leyó las tendencias y propuso.
+    const turn = await resetWhilePaused(env.model, 3, who.cookie, () =>
+      env.call<Awaited<ReturnType<AgentService['send']>>>(
+        who.cookie,
+        'POST',
+        `/api/conversations/${who.conversationId}/messages`,
+        { content: '¿Qué hago ahora?' },
+      ),
+    );
+    expect(turn.status).toBe(200);
+    expect(turn.body.recommendations).toEqual([]);
+    expect(turn.body.notices.join(' ')).toContain('no se registró');
+    expect(await fixtures.recommendations(who.cookie)).toHaveLength(3);
+    expect(await decisions(who.userId)).toEqual(stored);
+  });
+
+  it('sin nada aprendido, el reinicio no descarta la sugerencia', async () => {
+    const who = await fixtures.student();
+    env.clock.now = lima(22, '10:30');
+    env.companionModel.script = propose('2027-03-22@10:30');
+    const result = await resetWhilePaused(env.companionModel, 1, who.cookie, () =>
+      env.companion.evaluate(who.userId, 'app_open'),
+    );
+    expect(result).toEqual({ status: 'suggested' });
+  });
+});
