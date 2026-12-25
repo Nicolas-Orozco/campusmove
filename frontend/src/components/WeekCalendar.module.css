@@ -1,0 +1,227 @@
+.wrapper {
+  --row-h: 28px;
+  --time-col: 52px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mobileTabs {
+  display: none;
+}
+
+.calendarFrame {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--canvas);
+  overflow: hidden;
+}
+
+.headerRow {
+  display: grid;
+  grid-template-columns: var(--time-col) repeat(6, minmax(0, 1fr));
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface-1);
+}
+
+.cornerCell {
+  border-right: 1px solid var(--hairline);
+}
+
+.dayHeader {
+  padding: var(--space-2) var(--space-2);
+  border-right: 1px solid var(--hairline);
+  color: var(--ink-muted);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  text-align: center;
+}
+
+.dayHeader:last-child {
+  border-right: none;
+}
+
+.gridBody {
+  display: grid;
+  grid-template-columns: var(--time-col) repeat(6, minmax(0, 1fr));
+}
+
+.timeColumn {
+  display: grid;
+  grid-template-rows: repeat(30, var(--row-h));
+  border-right: 1px solid var(--hairline);
+  background: var(--canvas);
+}
+
+.timeSlot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 2px var(--space-2) 0 0;
+  color: var(--ink-subtle);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.dayColumn {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(30, var(--row-h));
+  border-right: 1px solid var(--hairline);
+  background: var(--canvas);
+}
+
+.dayColumn:last-child {
+  border-right: none;
+}
+
+.slotLineHour {
+  border-top: 1px solid var(--hairline);
+}
+
+.slotLineHalf {
+  border-top: 1px dashed var(--surface-3);
+}
+
+.dayColumn > .slotLineHour:first-child {
+  border-top: none;
+}
+
+.freeLabel {
+  position: absolute;
+  right: var(--space-1);
+  left: var(--space-1);
+  z-index: 1;
+  padding: 2px var(--space-1);
+  color: var(--ink-subtle);
+  font-size: var(--text-caption);
+  line-height: var(--leading-tight);
+  pointer-events: none;
+}
+
+.block {
+  position: absolute;
+  right: 3px;
+  left: 3px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-1) 6px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  font-size: var(--text-caption);
+  line-height: var(--leading-tight);
+}
+
+.fixed {
+  background: var(--surface-3);
+  border: 1px solid var(--hairline-strong);
+  border-left-width: 3px;
+  color: var(--ink);
+}
+
+.flexible {
+  background: transparent;
+  border: 1px dashed var(--hairline-tertiary);
+  border-left-width: 3px;
+  border-left-style: solid;
+  color: var(--ink-muted);
+}
+
+.proposal {
+  z-index: 3;
+  background: var(--primary-ghost);
+  border: 1px dashed var(--primary);
+  color: var(--ink);
+}
+
+.block[data-tag="1"] {
+  border-left-color: var(--tag-1);
+}
+
+.block[data-tag="2"] {
+  border-left-color: var(--tag-2);
+}
+
+.block[data-tag="3"] {
+  border-left-color: var(--tag-3);
+}
+
+.block[data-tag="4"] {
+  border-left-color: var(--tag-4);
+}
+
+.block[data-tag="5"] {
+  border-left-color: var(--tag-5);
+}
+
+.block[data-tag="6"] {
+  border-left-color: var(--tag-6);
+}
+
+.blockHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.blockTitle {
+  margin: 0;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blockIcon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--ink-subtle);
+}
+
+.proposal .blockIcon {
+  color: var(--primary);
+}
+
+.blockMeta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink-subtle);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.courseCode {
+  font-family: var(--font-mono);
+  color: var(--ink-muted);
+}
+
+@media (max-width: 768px) {
+  .mobileTabs {
+    display: flex;
+    justify-content: center;
+  }
+
+  .headerRow,
+  .gridBody {
+    grid-template-columns: var(--time-col) minmax(0, 1fr);
+  }
+
+  .dayHeader[data-active="false"],
+  .dayColumn[data-active="false"] {
+    display: none;
+  }
+
+  .dayHeader,
+  .dayColumn {
+    border-right: none;
+  }
+}
