@@ -188,6 +188,25 @@
   color: var(--primary);
 }
 
+.block[data-alert="true"] {
+  border-color: var(--danger);
+  border-left-color: var(--danger);
+}
+
+.alertIcon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--danger);
+}
+
+.blockIcons {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
 .blockMeta {
   margin: 0;
   display: flex;

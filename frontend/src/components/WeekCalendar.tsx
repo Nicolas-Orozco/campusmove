@@ -30,9 +30,16 @@ const DAY_TABS = DAYS.map((day) => ({ id: day, label: DAY_LABELS[day] }));
 export interface WeekCalendarProps {
   blocks: ReadonlyArray<CalendarBlock>;
   suggestions?: ReadonlyArray<Suggestion>;
+  alertBlockIds?: ReadonlySet<string>;
 }
 
-export function WeekCalendar({ blocks, suggestions = [] }: WeekCalendarProps) {
+const EMPTY_ALERT_IDS: ReadonlySet<string> = new Set();
+
+export function WeekCalendar({
+  blocks,
+  suggestions = [],
+  alertBlockIds = EMPTY_ALERT_IDS,
+}: WeekCalendarProps) {
   const [activeDay, setActiveDay] = useState<Day>('LU');
   const pendingSuggestions = suggestions.filter(
     (item) => item.status === 'pending',
@@ -79,6 +86,7 @@ export function WeekCalendar({ blocks, suggestions = [] }: WeekCalendarProps) {
               active={day === activeDay}
               blocks={blocks}
               proposals={pendingSuggestions}
+              alertBlockIds={alertBlockIds}
               slotFlags={TIME_SLOTS}
             />
           ))}

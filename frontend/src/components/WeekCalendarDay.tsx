@@ -27,6 +27,7 @@ export interface WeekCalendarDayProps {
   active: boolean;
   blocks: ReadonlyArray<CalendarBlock>;
   proposals: ReadonlyArray<Suggestion>;
+  alertBlockIds: ReadonlySet<string>;
   slotFlags: ReadonlyArray<{ minutes: number; isHour: boolean }>;
 }
 
@@ -35,6 +36,7 @@ export function WeekCalendarDay({
   active,
   blocks,
   proposals,
+  alertBlockIds,
   slotFlags,
 }: WeekCalendarDayProps) {
   const dayBlocks = blocks.filter((block) => block.day === day);
@@ -69,6 +71,7 @@ export function WeekCalendarDay({
         <CalendarBlockCard
           key={block.id}
           block={block}
+          hasAlert={alertBlockIds.has(block.id)}
           style={getVerticalStyle(block.start, block.end)}
         />
       ))}
