@@ -18,7 +18,8 @@
     "@fontsource/jetbrains-mono": "^5.2.8",
     "openapi-fetch": "^0.13.8",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "wouter": "^3.13.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",

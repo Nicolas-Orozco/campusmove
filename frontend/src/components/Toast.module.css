@@ -1,0 +1,86 @@
+.region {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-3);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading);
+  pointer-events: auto;
+}
+
+.message {
+  margin: 0;
+  color: var(--ink);
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.actionButton,
+.dismissButton {
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: var(--font);
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  cursor: pointer;
+}
+
+.actionButton {
+  color: var(--primary);
+}
+
+.actionButton:hover {
+  color: var(--primary-hover);
+  background: var(--surface-4);
+}
+
+.dismissButton {
+  color: var(--ink-subtle);
+}
+
+.dismissButton:hover {
+  color: var(--ink);
+  background: var(--surface-4);
+}
+
+@media (max-width: 768px) {
+  .region {
+    bottom: calc(var(--space-12) + var(--space-4));
+  }
+}
+
+@media (pointer: coarse) {
+  .actionButton,
+  .dismissButton {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
