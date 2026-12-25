@@ -1,0 +1,52 @@
+/**
+ * Provisional UI view model for the calendar and agent suggestions.
+ * This is NOT the backend API contract (`src/api/schema.d.ts`).
+ * Free time is intentionally not a block type: it is computed by `getFreeSlots`.
+ */
+
+export type Day = 'LU' | 'MA' | 'MI' | 'JU' | 'VI' | 'SA';
+
+export const DAYS: ReadonlyArray<Day> = ['LU', 'MA', 'MI', 'JU', 'VI', 'SA'];
+
+export const DAY_LABELS: Record<Day, string> = {
+  LU: 'Lun',
+  MA: 'Mar',
+  MI: 'Mié',
+  JU: 'Jue',
+  VI: 'Vie',
+  SA: 'Sáb',
+};
+
+export type Campus = 'norte' | 'centro' | 'sur' | 'remoto';
+
+export type CourseTag = 1 | 2 | 3 | 4 | 5 | 6;
+
+export type BlockKind = 'fixed' | 'flexible';
+
+export type BlockOrigin = 'import' | 'manual' | 'agent';
+
+export interface CalendarBlock {
+  id: string;
+  kind: BlockKind;
+  title: string;
+  courseCode?: string;
+  tag: CourseTag;
+  day: Day;
+  /** Start time in 24h "HH:MM" format. */
+  start: string;
+  /** End time in 24h "HH:MM" format. */
+  end: string;
+  campus?: Campus;
+  origin: BlockOrigin;
+}
+
+export type SuggestionStatus = 'pending' | 'accepted' | 'dismissed';
+
+export interface Suggestion {
+  id: string;
+  block: CalendarBlock;
+  reason: string;
+  status: SuggestionStatus;
+}
+
+export type TravelMatrix = Record<Campus, Record<Campus, number>>;
