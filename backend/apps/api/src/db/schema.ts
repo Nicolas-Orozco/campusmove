@@ -250,3 +250,101 @@ export const confirmedSchedule = pgTable(
       .where(sql`status = 'active'`),
   ],
 );
+
+// --- Acompañamiento ----------------------------------------------------------
+
+export const companionSettings = pgTable('companion_settings', {
+  userId: userId().primaryKey(),
+  enabled: boolean().notNull().default(false),
+  /** Fechas `AAAA-MM-DD` en America/Lima. */
+  periodStart: text().notNull(),
+  periodEnd: text().notNull(),
+  updatedAt: updatedAt(),
+});
+
+export const task = pgTable(
+  'task',
+  {
+    id: id(),
+    userId: userId(),
+    title: text().notNull(),
+    dueDate: text(),
+    estimatedMinutes: integer(),
+    priority: text({ enum: ['low', 'medium', 'high'] })
+      .notNull()
+      .default('medium'),
+    status: text({ enum: ['pending', 'completed'] })
+      .notNull()
+      .default('pending'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index().on(table.userId, table.status)],
+);
+
+export const companionEvaluation = pgTable(
+  'companion_evaluation',
+  {
+    id: id(),
+    userId: userId(),
+    fingerprint: text().notNull(),
+    trigger: text().notNull(),
+    status: text({ enum: ['running', 'suggested', 'nothing', 'stale', 'failed'] }).notNull(),
+    /** Invocaciones del agente; es lo que cuenta para los límites diarios. */
+    attempts: integer().notNull().default(1),
+    modelCalls: integer().notNull().default(0),
+    toolCalls: integer().notNull().default(0),
+    /** Día de Lima del último intento. */
+    day: text().notNull(),
+    attemptedAt: timestamp({ withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex().on(table.userId, table.fingerprint),
+    index().on(table.day),
+    index().on(table.userId, table.attemptedAt),
+  ],
+);
+
+export const recommendation = pgTable(
+  'recommendation',
+  {
+    id: id(),
+    userId: userId(),
+    scheduleId: uuid()
+      .notNull()
+      .references(() => confirmedSchedule.id, { onDelete: 'cascade' }),
+    source: text({ enum: ['proactive', 'chat'] }).notNull(),
+    kind: text({ enum: ['study', 'task', 'rest', 'leisure', 'other'] }).notNull(),
+    title: text().notNull(),
+    reason: text().notNull(),
+    taskId: uuid().references(() => task.id, { onDelete: 'set null' }),
+    date: text().notNull(),
+    start: text().notNull(),
+    minutes: integer().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    travelVerified: boolean().notNull(),
+    status: text({ enum: ['active', 'accepted', 'dismissed', 'cancelled'] })
+      .notNull()
+      .default('active'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index().on(table.userId, table.date)],
+);
+
+export const recommendationDecision = pgTable(
+  'recommendation_decision',
+  {
+    id: id(),
+    userId: userId(),
+    recommendationId: uuid()
+      .notNull()
+      .references(() => recommendation.id, { onDelete: 'cascade' }),
+    action: text({ enum: ['accept', 'modify', 'dismiss'] }).notNull(),
+    before: jsonb().notNull(),
+    after: jsonb().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [index().on(table.userId, table.createdAt)],
+);

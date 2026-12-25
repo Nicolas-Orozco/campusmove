@@ -2,7 +2,7 @@
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { AIMessage, HumanMessage, ToolMessage } from '@langchain/core/messages';
 import { createAgent, createMiddleware } from 'langchain';
-import type { AgentTools } from './tools.js';
+import type { ClientTool } from '@langchain/core/tools';
 
 export const MODEL_CALLS = 8;
 export const TOOL_CALLS = 12;
@@ -11,8 +11,10 @@ export interface AgentInput {
   system: string;
   history: { role: 'user' | 'assistant'; content: string }[];
   message: string;
-  tools: AgentTools;
+  tools: ClientTool[];
   signal: AbortSignal;
+  /** Tope propio, menor que `MODEL_CALLS`. */
+  maxModelCalls?: number;
 }
 
 export interface AgentOutput {
@@ -25,14 +27,14 @@ export interface AgentOutput {
 export type AgentRunner = (input: AgentInput) => Promise<AgentOutput>;
 
 export function createAgentRunner(model: BaseChatModel): AgentRunner {
-  return async ({ system, history, message, tools, signal }) => {
+  return async ({ system, history, message, tools, signal, maxModelCalls = MODEL_CALLS }) => {
     let modelCalls = 0;
     let toolCalls = 0;
     // Límites por turno. Al agotar las llamadas al modelo, una respuesta vacía cierra el agente.
     const limits = createMiddleware({
       name: 'turn-limits',
       wrapModelCall: (request, handler) => {
-        if (modelCalls >= MODEL_CALLS) return new AIMessage('');
+        if (modelCalls >= maxModelCalls) return new AIMessage('');
         modelCalls += 1;
         return handler(request);
       },

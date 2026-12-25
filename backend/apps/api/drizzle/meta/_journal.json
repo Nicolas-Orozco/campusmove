@@ -15,6 +15,13 @@
       "when": 1798168113032,
       "tag": "0001_woozy_scourge",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798172603339,
+      "tag": "0002_lush_nextwave",
+      "breakpoints": true
     }
   ]
 }

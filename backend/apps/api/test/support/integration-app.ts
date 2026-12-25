@@ -6,6 +6,8 @@ import { runMigrations } from '../../src/db/migrations.js';
 import { createPool } from '../../src/db/pool.js';
 import { createAgentRunner } from '../../src/modules/agent/runner.js';
 import { createAgentService, type AgentServiceOptions } from '../../src/modules/agent/service.js';
+import type { CompanionOptions, Trigger } from '../../src/modules/companion/service.js';
+import { createCompanionService } from '../../src/modules/companion/service.js';
 import { createAuth } from '../../src/modules/auth/auth.js';
 import type { Extraction } from '../../src/modules/enrollment-import/extraction-schema.js';
 import type { Extractor } from '../../src/modules/enrollment-import/extractor.js';
@@ -22,6 +24,7 @@ export async function createIntegrationApp(
   overrides: Partial<Pick<AgentServiceOptions, 'maxTurnsPerHour' | 'timeoutMs' | 'runner'>> = {},
   /** El smoke pasa aquí el extractor real. */
   extractor?: Extractor,
+  companionOverrides: Partial<Omit<CompanionOptions, 'db'>> = {},
 ) {
   const database = await createTempDatabase();
   const pool: pg.Pool = createPool(database.url);
@@ -46,7 +49,25 @@ export async function createIntegrationApp(
     },
     maxPerHour: 1000,
   });
-  const runs = createRunService({ db, listCatalogs: (userId) => imports.listCatalogs(userId) });
+  /** Reloj controlado: las pruebas fijan `clock.now`. */
+  const clock = { now: new Date() };
+  const enqueued: { userId: string; trigger: Trigger }[] = [];
+  const companionModel = new ScriptedModel();
+  const companion = createCompanionService({
+    db,
+    runner: createAgentRunner(companionModel),
+    now: () => clock.now,
+    enqueue: (userId, trigger) => {
+      enqueued.push({ userId, trigger });
+      return Promise.resolve();
+    },
+    ...companionOverrides,
+  });
+  const runs = createRunService({
+    db,
+    listCatalogs: (userId) => imports.listCatalogs(userId),
+    onConfirmed: (userId) => companion.notify(userId, 'schedule'),
+  });
   const app = createApp({
     checkDatabase: () => Promise.resolve(true),
     frontendOrigins: [ORIGIN],
@@ -59,7 +80,9 @@ export async function createIntegrationApp(
     imports,
     scheduling,
     runs,
+    companion,
     agent: createAgentService({
+      companion,
       db,
       getCatalog: (userId, id) => imports.getCatalog(userId, id),
       scheduling,
@@ -122,8 +145,13 @@ export async function createIntegrationApp(
     app,
     db,
     pool,
+    url: database.url,
     model,
     flags,
+    companion,
+    companionModel,
+    clock,
+    enqueued,
     call,
     signUp,
     createCatalog,

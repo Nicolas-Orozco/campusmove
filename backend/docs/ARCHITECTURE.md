@@ -2,7 +2,7 @@
 
 Monolito modular, local-first y portable a producción: un proceso Node.js y una base PostgreSQL.
 
-## Estado actual (Hito 3)
+## Estado actual (Hito 4)
 
 ```text
 packages/scheduling-engine/   motor de horarios: TypeScript puro, sin dependencias
@@ -20,13 +20,14 @@ apps/api/
       routes.ts              contrato HTTP
     modules/scheduling/      contrato, caso de uso, Worker Threads, búsquedas y confirmación
     modules/agent/           agente único: herramientas, borrador, conversaciones
+    modules/companion/       espacios libres, pendientes, recomendaciones y colas de pg-boss
     modules/health/
   drizzle/                   migraciones SQL
   smoke/                     evaluación con Gemini real
   test/                      unit, integration, support
 ```
 
-pg-boss está verificado con pruebas, pero aún sin uso.
+pg-boss ejecuta las evaluaciones proactivas dentro del proceso de la API.
 
 ## Diseño previsto
 

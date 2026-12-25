@@ -4,7 +4,7 @@ Backend de CampusMove, un MVP para la hackathon CosmoHacks: un sistema agéntico
 universitarios flexibles a partir de las secciones disponibles en matrícula (inicialmente, pregrado
 de la UPC) y acompaña al estudiante durante el semestre.
 
-**Estado:** Hito 3: agente conversacional que configura, genera y refina horarios.
+**Estado:** Hito 4: el agente acompaña durante el semestre y sugiere actividades en espacios libres.
 
 ## Requisitos
 
@@ -60,6 +60,10 @@ POST /api/conversations           { catalogId }                        -> conver
 POST /api/conversations/{id}/messages   { content }                    -> reply, run, plan, avisos
 POST /api/conversations/{id}/changes/{changeId}   { approve }          -> aplica una relajación
 POST /api/schedules/confirm       { runId, rank }                      -> horario confirmado
+PUT  /api/companion               { enabled, periodStart, periodEnd }  -> acompañamiento
+POST /api/tasks                   { title, dueDate?, priority? }       -> pendiente
+POST /api/companion/open          (al abrir la aplicación)             -> recomendaciones abiertas
+POST /api/recommendations/{id}/decision   { action }                   -> accept, modify, dismiss
 ```
 
 Las incidencias con `severity: "error"` impiden confirmar; las `warning` solo informan.
@@ -83,6 +87,7 @@ responde `503` o `504` si el motor está saturado o tarda demasiado.
 | `pnpm openapi`          | Regenera `docs/openapi.json`                        |
 | `pnpm bench`            | Benchmark del motor con catálogos sintéticos        |
 | `pnpm smoke:agent`      | Recorrido del agente con Gemini real (manual)       |
+| `pnpm smoke:companion`  | Acompañamiento con Gemini real (manual)             |
 | `pnpm format`           | Aplica Prettier                                     |
 | `pnpm db:down`          | Detiene PostgreSQL y conserva los datos             |
 | `pnpm db:logs`          | Logs de PostgreSQL                                  |
@@ -118,11 +123,17 @@ matricula en la UPC.
 (requiere `pnpm db:up`; usa una base desechable). Espacia los turnos 30 s por la cuota de la clave
 gratuita; dura unos 3 minutos. Con esa cuota, varios usuarios a la vez reciben `503`.
 
+## Acompañamiento
+
+Se activa por periodo. `COMPANION_DAILY_BUDGET` limita las evaluaciones proactivas diarias (0 las
+detiene). Tras actualizar, ejecuta `pnpm db:migrate`; pg-boss crea su propio esquema al arrancar
+([plan](docs/plans/HITO_4.md)).
+
 ## Documentación
 
 - [Producto](docs/PRODUCT.md)
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Decisiones técnicas](docs/DECISIONS.md)
 - [Roadmap](docs/ROADMAP.md)
-- Planes y criterios de aceptación: [Hito 0](docs/plans/HITO_0.md), [Hito 1](docs/plans/HITO_1.md), [Hito 2](docs/plans/HITO_2.md), [Hito 3](docs/plans/HITO_3.md)
+- Planes y criterios de aceptación: [Hito 0](docs/plans/HITO_0.md), [Hito 1](docs/plans/HITO_1.md), [Hito 2](docs/plans/HITO_2.md), [Hito 3](docs/plans/HITO_3.md), [Hito 4](docs/plans/HITO_4.md)
 - [Reglas para agentes y colaboradores](AGENTS.md)
