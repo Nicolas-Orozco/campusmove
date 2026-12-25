@@ -11,7 +11,7 @@
     "check": "biome check .",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run --passWithNoTests",
-    "gen:api": "sh -c 'set -a; [ -f .env ] && . ./.env; set +a; [ -n \"$VITE_API_URL\" ] || { echo \"VITE_API_URL is required\" >&2; exit 1; }; openapi-typescript \"${VITE_API_URL%/}/openapi.json\" -o src/api/schema.d.ts'"
+    "gen:api": "sh -c 'set -a; [ -f .env ] && . ./.env; set +a; URL=\"${VITE_API_URL:-http://localhost:5173}\"; openapi-typescript \"${URL%/}/openapi.json\" -o src/api/schema.d.ts'"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
