@@ -5,6 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import type { AgentService } from '../../src/modules/agent/service.js';
+import type { CompanionService } from '../../src/modules/companion/service.js';
 import type { RunService } from '../../src/modules/scheduling/runs.js';
 import type { ImportService } from '../../src/modules/enrollment-import/service.js';
 import { createEnginePool } from '../../src/modules/scheduling/engine-pool.js';
@@ -36,6 +37,7 @@ beforeAll(async () => {
     scheduling,
     agent: {} as AgentService,
     runs: {} as RunService,
+    companion: {} as CompanionService,
   });
   url = await new Promise((resolve) => {
     server = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1' }, (info: AddressInfo) => {

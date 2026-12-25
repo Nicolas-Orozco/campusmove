@@ -25,6 +25,7 @@
     "db:generate": "pnpm --filter @campusmove/api db:generate",
     "db:migrate": "pnpm --filter @campusmove/api db:migrate",
     "smoke:agent": "pnpm --filter @campusmove/api smoke:agent",
+    "smoke:companion": "pnpm --filter @campusmove/api smoke:companion",
     "openapi": "pnpm --filter @campusmove/api openapi",
     "bench": "pnpm --filter @campusmove/scheduling-engine bench"
   },

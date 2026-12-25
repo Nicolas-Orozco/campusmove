@@ -8,7 +8,9 @@ import { createUsageLimiter } from '../../lib/usage-limiter.js';
 import type { ImportService } from '../enrollment-import/service.js';
 import type { RunService, Transaction } from '../scheduling/runs.js';
 import type { SchedulingService } from '../scheduling/service.js';
+import type { CompanionService } from '../companion/service.js';
 import { groundingProblems } from './grounding.js';
+import { IDENTITY } from './identity.js';
 import { emptyPlan, type Plan } from './plan.js';
 import type { AgentRunner } from './runner.js';
 import {
@@ -22,8 +24,7 @@ import {
 
 export const HISTORY_MESSAGES = 12;
 
-const SYSTEM = `Eres el agente de CampusMove y ayudas a un estudiante a armar su horario. Respondes en
-español, breve y claro.
+const SYSTEM = `${IDENTITY}
 
 Reglas:
 - Los datos de cursos, secciones, horarios, puntuaciones y traslados salen solo de las herramientas.
@@ -40,7 +41,9 @@ Reglas:
 - No puedes confirmar ni cambiar un horario confirmado. Si elige uno, usa propose_confirmation y
   explica que debe confirmarlo en la aplicación y que eso no lo matricula en la UPC.
 - Si la búsqueda vigente no fue completa o tiene traslados sin verificar, dilo. No repitas avisos de
-  búsquedas anteriores ni expliques causas que las advertencias no digan.`;
+  búsquedas anteriores ni expliques causas que las advertencias no digan.
+- Si pregunta qué hacer en su tiempo libre, usa get_free_slots y get_tasks. Propón con
+  propose_activity solo algo útil; puedes decir que no hay nada que sugerir.`;
 
 const UNVERIFIABLE =
   'No pude comprobar mi respuesta con los datos disponibles. Revisa el borrador o vuelve a pedírmelo.';
@@ -69,6 +72,8 @@ export interface AgentServiceOptions {
   runs: RunService;
   /** `null` si no hay clave de Gemini. */
   runner: AgentRunner | null;
+  /** Sin él, el agente solo planifica. */
+  companion?: CompanionService;
   maxTurnsPerHour?: number;
   maxConcurrent?: number;
   timeoutMs?: number;
@@ -145,11 +150,12 @@ export function createAgentService(options: AgentServiceOptions) {
       pendienteDeAprobacion: state.pendingChange?.reasons ?? null,
       hayBusquedaVigente: state.run !== null,
     });
+    const companion = await options.companion?.forChat(userId, (text) => state.observed.push(text));
     const output = await run({
       system: `${SYSTEM}\n\nEstado actual (datos):\n${context}`,
       history,
       message: content,
-      tools: createTools(state, options.scheduling),
+      tools: [...createTools(state, options.scheduling), ...(companion?.tools ?? [])],
       signal: state.signal,
     }).catch((error: unknown) => {
       if (deadline.aborted) {
@@ -170,7 +176,7 @@ export function createAgentService(options: AgentServiceOptions) {
       throw new AppError(502, 'agent_failed', 'El agente no pudo responder. Reintenta.');
     });
 
-    return { row, state, history, output };
+    return { row, state, history, output, drafts: companion?.drafts ?? [] };
   }
 
   /** Avisos que no dependen de lo que escriba el modelo. */
@@ -267,7 +273,7 @@ export function createAgentService(options: AgentServiceOptions) {
         }
         active += 1;
         try {
-          const { row, state, history, output } = await runAgent(
+          const { row, state, history, output, drafts } = await runAgent(
             runner,
             userId,
             id,
@@ -290,7 +296,7 @@ export function createAgentService(options: AgentServiceOptions) {
           const notices = noticesFor(state);
           const newRun = state.newRuns.at(-1);
 
-          await db.transaction(async (tx) => {
+          const recommendations = await db.transaction(async (tx) => {
             await write(tx, row, {
               plan: state.plan,
               planRevision: state.planRevision,
@@ -315,6 +321,7 @@ export function createAgentService(options: AgentServiceOptions) {
                 runId: newRun?.id ?? null,
               },
             ]);
+            return (await options.companion?.saveChatDrafts(tx, userId, drafts)) ?? [];
           });
 
           return {
@@ -325,6 +332,7 @@ export function createAgentService(options: AgentServiceOptions) {
             pendingChange: state.pendingChange,
             proposal: state.proposal,
             run: newRun ? await runs.get(userId, newRun.id) : null,
+            recommendations,
             usage: { modelCalls: output.modelCalls, toolCalls: output.toolCalls },
           };
         } finally {

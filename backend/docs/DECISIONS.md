@@ -194,3 +194,18 @@ y los horarios se entregan como datos estructurados.
 
 El contexto de un turno es el borrador, si hay búsqueda vigente y los últimos 12 mensajes. No se
 guardan llamadas ni razonamiento del modelo, y nada se comparte entre conversaciones.
+
+## ADR-028 · Espacios libres desde la instantánea confirmada
+
+El acompañamiento usa los `freeSlots` que el motor guardó en el horario confirmado. Una sola
+definición de «libre», sin recalcular.
+
+## ADR-029 · Elegibilidad determinista antes del modelo
+
+Sin un motivo calculado no se llama a Gemini. Espera, topes por estudiante, presupuesto global y
+huella de contexto viven en PostgreSQL y se reservan bajo un cerrojo antes de invocar.
+
+## ADR-030 · pg-boss en el proceso de la API
+
+Cola `stately` con `singletonKey` por estudiante, barrido por cron y reintentos ante fallos
+transitorios. El mismo agente atiende chat y evaluaciones; cambia el conjunto de herramientas.

@@ -24,6 +24,8 @@ const envSchema = z.object({
     )
     .pipe(z.array(z.url().transform((value) => new URL(value).origin))),
   GOOGLE_API_KEY: optional,
+  /** Evaluaciones proactivas al día entre todos los estudiantes. */
+  COMPANION_DAILY_BUDGET: z.coerce.number().int().min(0).default(100),
   GEMINI_MODEL: optional.transform((value) => value ?? 'gemini-3.5-flash-lite'),
 });
 

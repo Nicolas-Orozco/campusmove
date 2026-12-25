@@ -17,6 +17,7 @@ describe('loadEnv', () => {
       BETTER_AUTH_URL: 'http://localhost:3000',
       FRONTEND_ORIGINS: [],
       GEMINI_MODEL: 'gemini-3.5-flash-lite',
+      COMPANION_DAILY_BUDGET: 100,
     });
   });
 

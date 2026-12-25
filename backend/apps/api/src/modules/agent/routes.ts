@@ -3,6 +3,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { AppError } from '../../lib/errors.js';
 import type { AppEnv } from '../../lib/http.js';
 import { errorResponses, jsonContent } from '../../lib/http.js';
+import { recommendationSchema } from '../companion/schema.js';
 import type { RunService } from '../scheduling/runs.js';
 import { scheduleRequestSchema, scheduleResponseSchema } from '../scheduling/schema.js';
 import { planSchema } from './plan.js';
@@ -66,6 +67,7 @@ const turn = z
     pendingChange,
     proposal,
     run: run.nullable(),
+    recommendations: z.array(recommendationSchema),
     usage: z.object({ modelCalls: z.number().int(), toolCalls: z.number().int() }),
   })
   .openapi('Turn');

@@ -2,8 +2,9 @@
 
 Los Hitos 0 a 3 están aprobados (el [1](plans/HITO_1.md#limitaciones-conocidas), el
 [2](plans/HITO_2.md#limitaciones-conocidas) y el [3](plans/HITO_3.md#limitaciones-conocidas) con
-limitaciones documentadas; el 3, para el MVP). Los supervisores fijaron los hitos 1 a 3; del 4 en
-adelante el orden es una **propuesta** y ninguno está iniciado.
+limitaciones documentadas; el 3, para el MVP). El
+[Hito 4](plans/HITO_4.md#limitaciones-conocidas) está aprobado para el MVP. Los supervisores fijaron
+los hitos 1 a 7; del 5 en adelante no hay ninguno iniciado.
 
 | Hito      | Contenido                                                            | Se acepta cuando                                                      |
 | --------- | -------------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -11,8 +12,10 @@ adelante el orden es una **propuesta** y ninguno está iniciado.
 | 1         | Importación multimodal de las secciones disponibles para matrícula   | Texto, imagen o ambos producen secciones revisables y confirmadas     |
 | 2         | Restricciones, preferencias y motor determinista                     | Ver [plans/HITO_2.md](plans/HITO_2.md)                                |
 | 3         | CampusMove Agent: planificación agéntica ([plan](plans/HITO_3.md))   | No puede alterar un horario confirmado sin autorización, y hay prueba |
-| 4         | Recomendaciones proactivas con pg-boss                               | Son opcionales; ignorar y rechazar se registran por separado          |
-| 5         | Endurecimiento y despliegue (Railway, opcional)                      | Demo reproducible                                                     |
+| 4         | Acompañamiento flexible y proactivo ([plan](plans/HITO_4.md))        | Las sugerencias son opcionales, caben y no cambian el horario         |
+| 5         | Personalización adaptativa                                           | Usa las decisiones explícitas; ignorar no cuenta                      |
+| 6         | Integración y demo                                                   | Demo reproducible; el cron de acompañamiento se dispara solo          |
+| 7         | Despliegue (opcional, p. ej. Railway)                                | El entorno desplegado repite la demo                                  |
 | Posterior | Plan B: importar un horario ya confirmado, reutilizando el extractor | El estudiante importa, corrige y confirma su horario                  |
 
 ## Hito 1
@@ -24,6 +27,10 @@ adelante el orden es una **propuesta** y ninguno está iniciado.
 - El extractor se separa del tipo de documento, para que el Plan B lo reutilice.
 
 Requisito previo: el smoke test de Gemini pasando y muestras de matrícula UPC anonimizadas.
+
+## Pendiente para la integración final
+
+- Verificar el [disparo automático del cron](plans/HITO_4.md#resultados) de acompañamiento.
 
 ## Riesgos pendientes
 

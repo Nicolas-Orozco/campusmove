@@ -62,6 +62,8 @@ const isUniqueViolation = (error: unknown): boolean =>
 export function createRunService(deps: {
   db: Database;
   listCatalogs: ImportService['listCatalogs'];
+  /** Aviso posterior a una confirmación; no debe fallar. */
+  onConfirmed?: (userId: string) => Promise<void>;
 }) {
   const { db } = deps;
 
@@ -115,7 +117,7 @@ export function createRunService(deps: {
     async confirm(userId: string, request: Confirmation) {
       const catalogs = await deps.listCatalogs(userId);
       try {
-        return await db.transaction(async (tx) => {
+        const confirmed = await db.transaction(async (tx) => {
           // El bloqueo impide que la búsqueda quede obsoleta a mitad de la confirmación.
           const [run] = await tx
             .select()
@@ -185,6 +187,8 @@ export function createRunService(deps: {
           if (!row) throw new Error('La inserción no devolvió filas');
           return toConfirmed(row);
         });
+        await deps.onConfirmed?.(userId);
+        return confirmed;
       } catch (error) {
         // Dos confirmaciones simultáneas: el índice único deja pasar solo una.
         if (isUniqueViolation(error)) {

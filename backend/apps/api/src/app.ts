@@ -11,6 +11,8 @@ import type { AgentService } from './modules/agent/service.js';
 import { registerAuthRoutes } from './modules/auth/routes.js';
 import { registerImportRoutes } from './modules/enrollment-import/routes.js';
 import type { ImportService } from './modules/enrollment-import/service.js';
+import { registerCompanionRoutes } from './modules/companion/routes.js';
+import type { CompanionService } from './modules/companion/service.js';
 import { registerHealthRoutes, type HealthDependencies } from './modules/health/routes.js';
 import type { RunService } from './modules/scheduling/runs.js';
 import { registerSchedulingRoutes } from './modules/scheduling/routes.js';
@@ -22,6 +24,7 @@ export interface AppDependencies extends HealthDependencies {
   scheduling: SchedulingService;
   agent: AgentService;
   runs: RunService;
+  companion: CompanionService;
   frontendOrigins?: string[];
   /** Origen público de la propia API, por si hay un proxy delante. */
   publicOrigin?: string;
@@ -91,6 +94,9 @@ export function createApp(deps: AppDependencies): OpenAPIHono<AppEnv> {
     '/api/schedules/*',
     '/api/schedule-runs/*',
     '/api/conversations/*',
+    '/api/companion/*',
+    '/api/tasks/*',
+    '/api/recommendations/*',
   ]) {
     app.use(path, requireUser);
   }
@@ -100,6 +106,7 @@ export function createApp(deps: AppDependencies): OpenAPIHono<AppEnv> {
   registerImportRoutes(app, deps.imports);
   registerSchedulingRoutes(app, deps.scheduling);
   registerAgentRoutes(app, deps.agent, deps.runs);
+  registerCompanionRoutes(app, deps.companion);
 
   app.doc31('/openapi.json', OPENAPI_INFO);
 
@@ -116,6 +123,7 @@ export function buildOpenApiDocument() {
     scheduling: {} as SchedulingService,
     agent: {} as AgentService,
     runs: {} as RunService,
+    companion: {} as CompanionService,
   });
   return app.getOpenAPI31Document(OPENAPI_INFO);
 }
