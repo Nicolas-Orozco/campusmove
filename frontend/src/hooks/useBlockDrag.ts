@@ -128,6 +128,14 @@ export function useBlockDrag({
     if (!onMoveBlock || block.kind !== 'flexible') return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
 
+    const isCoarse =
+      event.pointerType !== 'mouse' ||
+      window.matchMedia('(pointer: coarse)').matches;
+    if (isCoarse) {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest('[data-drag-handle="true"]')) return;
+    }
+
     const rect = event.currentTarget.getBoundingClientRect();
     const session: ActiveDragSession = {
       pointerId: event.pointerId,

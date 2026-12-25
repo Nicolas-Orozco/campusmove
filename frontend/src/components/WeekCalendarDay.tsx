@@ -1,7 +1,6 @@
 import type { PointerEvent } from 'react';
 import type { DragPreview } from '../hooks/useBlockDrag';
-import { getFreeSlots } from '../lib/freeSlots';
-import { formatFreeHours, toMinutes } from '../lib/time';
+import { toMinutes } from '../lib/time';
 import type { CalendarBlock, Day, Suggestion } from '../types/calendar';
 import { CalendarBlockCard } from './CalendarBlockCard';
 import { AlertIcon } from './CalendarIcons';
@@ -63,9 +62,6 @@ export function WeekCalendarDay({
 }: WeekCalendarDayProps) {
   const dayBlocks = blocks.filter((block) => block.day === day);
   const dayProposals = proposals.filter((item) => item.block.day === day);
-  const longFreeSlots = getFreeSlots(blocks, day, DAY_START, DAY_END).filter(
-    (slot) => slot.isLong,
-  );
   const showPreview = dragPreview && dragPreview.day === day;
 
   return (
@@ -76,18 +72,6 @@ export function WeekCalendarDay({
           className={slot.isHour ? styles.slotLineHour : styles.slotLineHalf}
           aria-hidden="true"
         />
-      ))}
-
-      {longFreeSlots.map((slot) => (
-        <div
-          key={`${slot.start}-${slot.end}`}
-          className={styles.freeLabel}
-          style={{
-            top: `calc(${(toMinutes(slot.start) - DAY_START_MIN) / SLOT_MINUTES} * var(--row-h) + 2px)`,
-          }}
-        >
-          {formatFreeHours(slot.durationMinutes)}
-        </div>
       ))}
 
       {dayBlocks.map((block) => (

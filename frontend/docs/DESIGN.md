@@ -14,7 +14,7 @@ Sistema de Linear adaptado a una app de producto. Solo modo oscuro. Valores en `
 |------|-------|-------|-------|
 | Fijo | `--surface-3` | 1px sólido `--hairline-strong` + 3px izq. `--tag-n` | ícono candado |
 | Flexible | transparente | 1px punteado `--hairline-tertiary` + 3px izq. `--tag-n` | asa de arrastre |
-| Libre | `--canvas` | ninguno | si ≥1 h: "2 h libres" en `--ink-subtle`, 12px |
+| Libre | `--canvas` | ninguno | nada; el vacío es la señal |
 | Propuesta del agente | `--primary-ghost` | 1px punteado `--primary` | ícono del agente |
 
 ## Tipografía

@@ -97,7 +97,15 @@ export function CalendarBlockCard({
             ) : block.kind === 'fixed' ? (
               <LockIcon />
             ) : (
-              <GripIcon />
+              <span
+                data-drag-handle="true"
+                className={styles.dragHandle}
+                role="img"
+                aria-label="Mover bloque"
+                title="Mover bloque"
+              >
+                <GripIcon />
+              </span>
             )}
           </span>
         </span>
