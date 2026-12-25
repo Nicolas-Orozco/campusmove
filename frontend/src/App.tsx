@@ -39,8 +39,10 @@ function AppShell() {
               blocks={schedule.blocks}
               suggestions={schedule.suggestions}
               alertBlockIds={schedule.alertBlockIds}
+              travelMatrix={MOCK_TRAVEL_MINUTES}
               onAddActivity={schedule.openCreate}
               onSelectBlock={schedule.selectBlock}
+              onMoveBlock={schedule.moveBlock}
             />
           )}
         </Route>

@@ -43,7 +43,13 @@
 
 .gridBody {
   display: grid;
-  grid-template-columns: var(--time-col) repeat(6, minmax(0, 1fr));
+  grid-template-columns: var(--time-col) minmax(0, 1fr);
+}
+
+.daysContainer {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  min-width: 0;
 }
 
 .timeColumn {
@@ -113,6 +119,8 @@
   overflow: hidden;
   font-size: var(--text-caption);
   line-height: var(--leading-tight);
+  transition: top var(--dur) var(--ease), opacity var(--dur) var(--ease),
+    border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
 
 .fixed {
@@ -128,6 +136,8 @@
   border-left-width: 3px;
   border-left-style: solid;
   color: var(--ink-muted);
+  touch-action: none;
+  user-select: none;
 }
 
 .proposal {
@@ -135,6 +145,22 @@
   background: var(--primary-ghost);
   border: 1px dashed var(--primary);
   color: var(--ink);
+}
+
+.dragPreview {
+  z-index: 4;
+  background: var(--primary-ghost);
+  border: 1px dashed var(--primary);
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.dragPreview[data-conflict="true"] {
+  border-color: var(--danger);
+}
+
+.dragging {
+  opacity: 0.4;
 }
 
 .block[data-tag="1"] {
@@ -211,6 +237,14 @@
   cursor: pointer;
 }
 
+.interactive.flexible {
+  cursor: grab;
+}
+
+.interactive.flexible:active {
+  cursor: grabbing;
+}
+
 .interactive:hover {
   border-color: var(--hairline-strong);
 }
@@ -235,15 +269,23 @@
   color: var(--ink-muted);
 }
 
+.conflictTag {
+  color: var(--danger);
+  font-weight: 500;
+}
+
 @media (max-width: 768px) {
   .mobileTabs {
     display: flex;
     justify-content: center;
   }
 
-  .headerRow,
-  .gridBody {
+  .headerRow {
     grid-template-columns: var(--time-col) minmax(0, 1fr);
+  }
+
+  .daysContainer {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .dayHeader[data-active="false"],

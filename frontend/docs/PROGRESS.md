@@ -1,11 +1,11 @@
 # Progreso del frontend
 
-Siguiente: Fase 2 (calendario de solo lectura y lógica pura en `src/lib/`).
+Siguiente: Fase 3 (Importar + revisar).
 Pantallas: A Calendario · B Importar + revisar · C Panel del agente · D Perfil · E Alternativas. A, B, C y D sirven también al plan alternativo (importar horario ya matriculado); E se recorta primero.
 
 - [x] 0. Setup: Vite + React + TS con pnpm, Biome, Vitest, fuentes, tokens, estructura, `gen:api` + cliente openapi-fetch, mocks, CI.
 - [x] 1. Base: rutas (wouter), barra superior, layout responsive, Button, Chip, Tabs, Toast con "Deshacer".
-- [ ] 2. Calendario (A): fijo/flexible/libre, mover y editar flexibles, deshacer. Decidir técnica de arrastre (D-007).
+- [x] 2. Calendario (A): fijo/flexible/libre, mover y editar flexibles, deshacer. Decidir técnica de arrastre (D-007).
 - [ ] 3. Importar + revisar (B): captura o texto, progreso, tabla editable junto a la captura, avisos de baja confianza.
 - [ ] 4. Panel del agente (C): tarjetas Agendar / Cambiar / Descartar.
 - [ ] 5. Perfil (D): onboarding corto con "Completar después".
@@ -25,3 +25,4 @@ Pantallas: A Calendario · B Importar + revisar · C Panel del agente · D Perfi
 2026-12-25 · Fase 2.2 · Bloque A: campus reales en tipos/mocks (traslados marcados como mock), `DESIGN.md` actualizado ("Uno por contexto; en listas repetidas, secundario") y `D-007` resuelta (pointer events nativos con snap de 30 min; teclado vía formulario). Checks OK.
 2026-12-25 · Fase 2.2 · Bloque B: `src/lib/alerts.ts` (+ tests) con `findOverlaps` y `checkTransfer`; borde `--danger` e ícono accesible en bloques afectados y sección condicional "Avisos" en `AgentPanel`. Checks OK.
 2026-12-25 · Fase 2.2 · Bloque C: `Dialog` nativo (también en `/ui`), `validateBlock` (+ tests), `BlockForm` y `ScheduleDialog` para crear/editar/eliminar flexibles, ver fijos en solo lectura y ajustar sugerencias (`status: "modificada"`), más atajos `Ctrl/Cmd+Z` y `Shift+Z`. Checks OK.
+2026-12-25 · Fase 2.2 · Bloque D: `src/lib/dragMath.ts` (+ tests) y `useBlockDrag` con pointer events nativos (`setPointerCapture`), snap de 30 min, vista previa de cruces/traslados, `Esc` cancela, `--dur` con `prefers-reduced-motion`, toast "Movido" con "Deshacer". Checks OK.
