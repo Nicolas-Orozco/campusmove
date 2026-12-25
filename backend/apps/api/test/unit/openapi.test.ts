@@ -24,6 +24,7 @@ describe('contrato OpenAPI', () => {
       '/api/companion',
       '/api/companion/free-slots',
       '/api/companion/open',
+      '/api/companion/profile',
       '/api/conversations',
       '/api/conversations/{id}',
       '/api/conversations/{id}/changes/{changeId}',

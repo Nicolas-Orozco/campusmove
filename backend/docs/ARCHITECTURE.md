@@ -2,7 +2,7 @@
 
 Monolito modular, local-first y portable a producción: un proceso Node.js y una base PostgreSQL.
 
-## Estado actual (Hito 4)
+## Estado actual (Hito 5)
 
 ```text
 packages/scheduling-engine/   motor de horarios: TypeScript puro, sin dependencias

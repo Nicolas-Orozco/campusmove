@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import type { AgentService } from '../../src/modules/agent/service.js';
 import { createCompanionQueue, SWEEP_QUEUE } from '../../src/modules/companion/queue.js';
 import type { RecommendationView } from '../../src/modules/companion/service.js';
-import { course, section, session } from '../support/extraction.js';
+import { companionFixtures, lima, PERIOD, propose } from '../support/companion.js';
 import { createIntegrationApp } from '../support/integration-app.js';
 import type { Script } from '../support/scripted-model.js';
 
@@ -16,82 +16,12 @@ interface Slots {
   slots: { slotId: string; start: string; end: string; minutes: number; signals: string[] }[];
 }
 
-/** 2027-03-15 es lunes. */
-const lima = (day: number, time: string) => new Date(`2027-03-${String(day)}T${time}:00-05:00`);
-const PERIOD = { enabled: true, periodStart: '2027-03-01', periodEnd: '2027-07-31' };
-
-const catalog = {
-  courses: [
-    course({
-      code: 'ZZ101',
-      sections: [section({ sessions: [session({ day: 'Lunes', start: '08:00', end: '10:00' })] })],
-    }),
-  ],
-};
-
 let env: Env;
-let users = 0;
+let student: ReturnType<typeof companionFixtures>['student'];
+let recommendations: ReturnType<typeof companionFixtures>['recommendations'];
 
-/** Un estudiante con horario confirmado: lunes 08–10 clase, 12–13 descanso, 14–18 trabajo. */
-async function student(target: Env = env, settings: object | null = PERIOD) {
-  users += 1;
-  const cookie = await target.signUp(`persona${String(users)}@example.com`);
-  const catalogId = await target.createCatalog(cookie, catalog);
-  const read = await target.call<{ courses: { id: string }[] }>(
-    cookie,
-    'GET',
-    `/api/catalogs/${catalogId}`,
-  );
-  const { body } = await target.call<{ id: string }>(cookie, 'POST', '/api/conversations', {
-    catalogId,
-  });
-  target.model.script = [
-    {
-      tool: 'update_plan',
-      args: {
-        courses: [{ courseId: read.body.courses[0]?.id }],
-        availability: ['lunes', 'martes', 'viernes'].map((day) => ({
-          day,
-          start: '07:00',
-          end: '22:00',
-        })),
-        commitments: [{ day: 'lunes', start: '14:00', end: '18:00', place: 'Oficina' }],
-        protectedBlocks: [{ day: 'lunes', start: '12:00', end: '13:00' }],
-      },
-    },
-    { tool: 'optimize_schedules' },
-    'Listo.',
-  ];
-  const turn = await target.call<Turn>(cookie, 'POST', `/api/conversations/${body.id}/messages`, {
-    content: 'configura',
-  });
-  const runId = turn.body.run?.id;
-  const confirmed = await target.call<{ id: string }>(cookie, 'POST', '/api/schedules/confirm', {
-    runId,
-    rank: 1,
-    acceptUnverifiedTravel: true,
-  });
-  const userId = (
-    await target.pool.query<{ user_id: string }>(
-      'select user_id from confirmed_schedule where id = $1',
-      [confirmed.body.id],
-    )
-  ).rows[0]?.user_id as string;
-  if (settings) await target.call(cookie, 'PUT', '/api/companion', settings);
-  return { cookie, userId, conversationId: body.id, scheduleId: confirmed.body.id, runId };
-}
-
-const addTask = async (cookie: string, title = 'Informe de laboratorio', target: Env = env) =>
-  (await target.call<{ id: string }>(cookie, 'POST', '/api/tasks', { title })).body.id;
-
-const recommendations = async (cookie: string, target: Env = env) =>
-  (
-    await target.call<{ recommendations: RecommendationView[] }>(
-      cookie,
-      'GET',
-      '/api/recommendations',
-    )
-  ).body.recommendations;
+const addTask = async (cookie: string, title = 'Informe de laboratorio') =>
+  (await env.call<{ id: string }>(cookie, 'POST', '/api/tasks', { title })).body.id;
 
 const decide = (cookie: string, id: string, body: object) =>
   env.call<RecommendationView & Failure>(
@@ -100,21 +30,6 @@ const decide = (cookie: string, id: string, body: object) =>
     `/api/recommendations/${id}/decision`,
     body,
   );
-
-const propose = (slotId: string, extra: Record<string, unknown> = {}): Script => [
-  {
-    tool: 'propose_activity',
-    args: {
-      slotId,
-      kind: 'study',
-      title: 'Repasar ZZ101',
-      reason: 'La clase acaba de terminar.',
-      minutes: 45,
-      ...extra,
-    },
-  },
-  'Hecho.',
-];
 
 const count = async (table: string, userId: string) =>
   Number(
@@ -127,6 +42,7 @@ const count = async (table: string, userId: string) =>
 
 beforeAll(async () => {
   env = await createIntegrationApp();
+  ({ student, recommendations } = companionFixtures(env));
 });
 afterAll(async () => {
   await env.close();
@@ -151,7 +67,7 @@ describe('contexto y espacios libres', () => {
   });
 
   it('no llama al modelo sin motivo, sin activar, fuera de periodo o sin horario', async () => {
-    const { cookie, userId } = await student(env, null);
+    const { cookie, userId } = await student(null);
     const calls = env.companionModel.calls.length;
     const reason = () => env.companion.evaluate(userId, 'app_open');
     expect(await reason()).toEqual({ status: 'skipped', reason: 'disabled' });
@@ -300,7 +216,7 @@ describe('deduplicación y límites', () => {
   it('una evaluación que no llama al modelo no gasta presupuesto ni inicia la espera', async () => {
     const limited = await createIntegrationApp({}, undefined, { dailyBudget: 1 });
     limited.clock.now = lima(19, '09:00');
-    const { userId } = await student(limited);
+    const { userId } = await companionFixtures(limited).student();
     for (let i = 0; i < 5; i += 1) {
       expect(await limited.companion.evaluate(userId, 'app_open')).toEqual({
         status: 'skipped',
@@ -319,7 +235,7 @@ describe('deduplicación y límites', () => {
   it('con los límites proactivos agotados, el chat sigue proponiendo', async () => {
     const limited = await createIntegrationApp({}, undefined, { dailyBudget: 1 });
     limited.clock.now = lima(15, '10:30');
-    const { cookie, userId, conversationId } = await student(limited);
+    const { cookie, userId, conversationId } = await companionFixtures(limited).student();
     limited.companionModel.script = propose('2027-03-15@10:30');
     await limited.companion.evaluate(userId, 'app_open');
     await limited.pool.query('update companion_evaluation set attempts = 3');
@@ -336,15 +252,15 @@ describe('deduplicación y límites', () => {
       { content: '¿Qué hago ahora?' },
     );
     expect(turn.body.recommendations).toMatchObject([{ source: 'chat', title: 'Pausa corta' }]);
-    expect(await recommendations(cookie, limited)).toHaveLength(2);
+    expect(await companionFixtures(limited).recommendations(cookie)).toHaveLength(2);
     await limited.close();
   });
 
   it('respeta el presupuesto global', async () => {
     const limited = await createIntegrationApp({}, undefined, { dailyBudget: 1 });
     limited.clock.now = lima(15, '10:30');
-    const first = await student(limited);
-    const second = await student(limited);
+    const first = await companionFixtures(limited).student();
+    const second = await companionFixtures(limited).student();
     expect(await limited.companion.evaluate(first.userId, 'app_open')).toEqual({
       status: 'nothing',
     });
@@ -493,7 +409,7 @@ describe('pg-boss', () => {
       enqueue: (userId, trigger) => holder.queue?.enqueue(userId, trigger) ?? Promise.resolve(),
     });
     app.clock.now = lima(15, '10:30');
-    const first = await student(app, null);
+    const first = await companionFixtures(app).student(null);
     const real = createCompanionQueue(app.url, { pollingSeconds: 0.5, retryDelaySeconds: 1 });
     holder.queue = real;
     app.companionModel.script = [
@@ -507,7 +423,7 @@ describe('pg-boss', () => {
       await app.call(first.cookie, 'PUT', '/api/companion', PERIOD);
       await vi.waitFor(
         async () => {
-          expect(await recommendations(first.cookie, app)).toHaveLength(1);
+          expect(await companionFixtures(app).recommendations(first.cookie)).toHaveLength(1);
         },
         { timeout: 20_000, interval: 250 },
       );
@@ -519,7 +435,7 @@ describe('pg-boss', () => {
       await real.boss.send(SWEEP_QUEUE, {});
       await vi.waitFor(
         async () => {
-          expect(await recommendations(first.cookie, app)).toHaveLength(2);
+          expect(await companionFixtures(app).recommendations(first.cookie)).toHaveLength(2);
         },
         { timeout: 20_000, interval: 250 },
       );

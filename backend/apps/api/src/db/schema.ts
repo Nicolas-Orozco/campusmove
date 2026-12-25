@@ -322,6 +322,8 @@ export const recommendation = pgTable(
     date: text().notNull(),
     start: text().notNull(),
     minutes: integer().notNull(),
+    /** Motivos con que se sugirió; el contexto del que se aprende. */
+    signals: jsonb().notNull().default([]),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     travelVerified: boolean().notNull(),
     status: text({ enum: ['active', 'accepted', 'dismissed', 'cancelled'] })
@@ -348,3 +350,9 @@ export const recommendationDecision = pgTable(
   },
   (table) => [index().on(table.userId, table.createdAt)],
 );
+
+/** Las decisiones anteriores a `resetAt` se conservan, pero el perfil no las usa. */
+export const adaptiveReset = pgTable('adaptive_reset', {
+  userId: userId().primaryKey(),
+  resetAt: timestamp({ withTimezone: true }).notNull(),
+});
