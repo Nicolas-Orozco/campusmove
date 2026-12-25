@@ -3,13 +3,13 @@ import { and, desc, eq } from 'drizzle-orm';
 import type { Database } from '../../db/client.js';
 import { catalog, enrollmentImport } from '../../db/schema.js';
 import { AppError } from '../../lib/errors.js';
+import { createUsageLimiter } from '../../lib/usage-limiter.js';
 import { dedupe } from './dedupe.js';
 import type { Draft, Issue } from './domain.js';
 import type { Extractor } from './extractor.js';
 import { parseInput, sourceIds } from './input.js';
 import { toDraft } from './normalize.js';
 import { findCatalog, insertCatalog } from './repository.js';
-import { createUsageLimiter } from './usage-limiter.js';
 import { findUnsupportedCodes, validateDraft } from './validate.js';
 
 export interface ImportServiceOptions {
@@ -52,7 +52,10 @@ export function createImportService({
   extractor,
   maxImportsPerHour = 20,
 }: ImportServiceOptions) {
-  const limit = createUsageLimiter(maxImportsPerHour);
+  const limit = createUsageLimiter(maxImportsPerHour, {
+    busy: { code: 'import_in_progress', message: 'Ya tienes una importación en curso.' },
+    quota: { code: 'too_many_imports', message: 'Alcanzaste el límite de importaciones por hora.' },
+  });
 
   const owned = (userId: string, id: string) =>
     and(eq(enrollmentImport.id, id), eq(enrollmentImport.userId, userId));

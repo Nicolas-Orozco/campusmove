@@ -487,6 +487,814 @@
           "createdAt",
           "courses"
         ]
+      },
+      "ScheduleResponse": {
+        "type": "object",
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "enum": [
+              "America/Lima"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "found",
+              "infeasible",
+              "none_in_budget"
+            ]
+          },
+          "exhaustive": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "search": {
+            "type": "object",
+            "properties": {
+              "nodesExplored": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "branchesPruned": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "boundPruned": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "combinationsEvaluated": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "feasibleCombinations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxNodes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "nodesExplored",
+              "branchesPruned",
+              "boundPruned",
+              "combinationsEvaluated",
+              "feasibleCombinations",
+              "maxNodes"
+            ]
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "breakdown": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "shift",
+                          "modality",
+                          "travel",
+                          "distribution",
+                          "freeTime",
+                          "balance"
+                        ]
+                      },
+                      "weight": {
+                        "type": "integer"
+                      },
+                      "satisfaction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "points": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "weight",
+                      "satisfaction",
+                      "points"
+                    ]
+                  }
+                },
+                "sections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "courseId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "courseCode": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "courseName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "section": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "code": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "modality": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "presencial",
+                              "virtual",
+                              "hibrida",
+                              null
+                            ]
+                          },
+                          "campus": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "instructor": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "vacancies": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0,
+                            "maximum": 9999
+                          },
+                          "sessions": {
+                            "type": "array",
+                            "items": {
+                              "$ref": "#/components/schemas/Session"
+                            },
+                            "maxItems": 14
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "modality",
+                          "campus",
+                          "instructor",
+                          "vacancies",
+                          "sessions"
+                        ]
+                      },
+                      "equivalentSections": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "instructor": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "code",
+                            "instructor"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "courseId",
+                      "courseCode",
+                      "courseName",
+                      "section",
+                      "equivalentSections"
+                    ]
+                  }
+                },
+                "freeSlots": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "day": {
+                        "type": "string",
+                        "enum": [
+                          "lunes",
+                          "martes",
+                          "miercoles",
+                          "jueves",
+                          "viernes",
+                          "sabado",
+                          "domingo"
+                        ]
+                      },
+                      "start": {
+                        "type": "string"
+                      },
+                      "end": {
+                        "type": "string"
+                      },
+                      "minutes": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "day",
+                      "start",
+                      "end",
+                      "minutes"
+                    ]
+                  }
+                },
+                "travelVerified": {
+                  "type": "boolean"
+                },
+                "warnings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "enum": [
+                          "unknown_travel",
+                          "unknown_place",
+                          "special_frequency",
+                          "hybrid_assumed_onsite"
+                        ]
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "sectionId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "places": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "message"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "rank",
+                "score",
+                "breakdown",
+                "sections",
+                "freeSlots",
+                "travelVerified",
+                "warnings"
+              ]
+            }
+          },
+          "excludedSections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "courseId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sectionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "missing_schedule",
+                      "no_vacancies",
+                      "modality",
+                      "shift",
+                      "outside_availability",
+                      "internal_overlap",
+                      "commitment_overlap",
+                      "protected_block",
+                      "travel",
+                      "limit"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "courseId",
+                "sectionId",
+                "reasons"
+              ]
+            }
+          },
+          "diagnosis": {
+            "type": "object",
+            "properties": {
+              "coursesWithoutOptions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "incompatibleCoursePairs": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            },
+            "required": [
+              "coursesWithoutOptions",
+              "incompatibleCoursePairs"
+            ]
+          }
+        },
+        "required": [
+          "timezone",
+          "outcome",
+          "exhaustive",
+          "message",
+          "search",
+          "alternatives",
+          "excludedSections",
+          "diagnosis"
+        ]
+      },
+      "ScheduleRequest": {
+        "type": "object",
+        "properties": {
+          "catalogId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "courseId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "modalities": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "presencial",
+                      "virtual",
+                      "hibrida"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 3
+                }
+              },
+              "required": [
+                "courseId"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 12
+          },
+          "availability": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Interval"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "commitments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Commitment"
+            },
+            "maxItems": 50,
+            "default": []
+          },
+          "protectedBlocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Interval"
+            },
+            "maxItems": 50,
+            "default": []
+          },
+          "travelTimes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "to": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "minutes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1440
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "minutes"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 100,
+            "default": []
+          },
+          "homePlace": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "remotePlace": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "preferences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Preference"
+            },
+            "maxItems": 6,
+            "default": []
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "default": 5
+          }
+        },
+        "required": [
+          "catalogId",
+          "courses",
+          "availability"
+        ],
+        "additionalProperties": false
+      },
+      "Interval": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "enum": [
+              "lunes",
+              "martes",
+              "miercoles",
+              "jueves",
+              "viernes",
+              "sabado",
+              "domingo"
+            ]
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "08:00"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "08:00"
+          }
+        },
+        "required": [
+          "day",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "Commitment": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "enum": [
+              "lunes",
+              "martes",
+              "miercoles",
+              "jueves",
+              "viernes",
+              "sabado",
+              "domingo"
+            ]
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "08:00"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "08:00"
+          },
+          "place": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "day",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "Preference": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "shift"
+                ]
+              },
+              "shift": {
+                "type": "string",
+                "enum": [
+                  "morning",
+                  "afternoon",
+                  "evening"
+                ]
+              },
+              "required": {
+                "type": "boolean",
+                "default": false
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10,
+                "default": 1
+              }
+            },
+            "required": [
+              "type",
+              "shift"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "modality"
+                ]
+              },
+              "modality": {
+                "type": "string",
+                "enum": [
+                  "presencial",
+                  "virtual",
+                  "hibrida"
+                ]
+              },
+              "required": {
+                "type": "boolean",
+                "default": false
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10,
+                "default": 1
+              }
+            },
+            "required": [
+              "type",
+              "modality"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "travel"
+                ]
+              },
+              "maxCampusDays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              "required": {
+                "type": "boolean",
+                "default": false
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10,
+                "default": 1
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "distribution"
+                ]
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "concentrate",
+                  "spread"
+                ]
+              },
+              "maxDays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              "minDays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              "required": {
+                "type": "boolean",
+                "default": false
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10,
+                "default": 1
+              }
+            },
+            "required": [
+              "type",
+              "mode"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "freeTime"
+                ]
+              },
+              "minMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1440
+              },
+              "minWeeklyMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10080
+              },
+              "required": {
+                "type": "boolean",
+                "default": false
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10,
+                "default": 1
+              }
+            },
+            "required": [
+              "type",
+              "minMinutes"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "balance"
+                ]
+              },
+              "maxDailyMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1440
+              },
+              "required": {
+                "type": "boolean",
+                "default": false
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10,
+                "default": 1
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ]
       }
     },
     "parameters": {}
@@ -1673,6 +2481,122 @@
             }
           },
           "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/schedules/generate": {
+      "post": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "Propone hasta cinco horarios a partir de un catálogo confirmado",
+        "description": "Determinista y sin efectos: no guarda, confirma ni modifica horarios. Revisa `outcome` y `exhaustive`: una búsqueda incompleta no garantiza optimalidad ni inexistencia. Con `travelVerified: false` no se garantiza que los traslados sean posibles.",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la búsqueda",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
             "description": "Error",
             "content": {
               "application/json": {

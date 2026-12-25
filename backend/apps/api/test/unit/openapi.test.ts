@@ -25,6 +25,7 @@ describe('contrato OpenAPI', () => {
       '/api/imports/{id}',
       '/api/imports/{id}/confirm',
       '/api/imports/{id}/draft',
+      '/api/schedules/generate',
       '/health',
     ]);
   });

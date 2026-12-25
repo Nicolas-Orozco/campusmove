@@ -1,4 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "customConditions": ["@campusmove/source"] },
   "include": ["src", "test", "smoke", "scripts", "drizzle.config.ts"]
 }
