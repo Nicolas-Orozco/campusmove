@@ -2,24 +2,28 @@
 
 Monolito modular, local-first y portable a producción: un proceso Node.js y una base PostgreSQL.
 
-## Estado actual (Hito 0)
+## Estado actual (Hito 1)
 
 ```text
 apps/api/
   src/
-    server.ts            arranque y apagado ordenado
-    app.ts               composición de la app Hono y OpenAPI
-    config/env.ts        validación del entorno con Zod
-    db/pool.ts           pool de node-postgres
-    modules/health/      GET /health
-  test/
-    unit/                sin base de datos ni red
-    integration/         contra PostgreSQL 17
-    support/             bases desechables y esquemas de prueba
+    server.ts, app.ts        arranque, composición, CORS, errores y sesión
+    config/, lib/            entorno, errores, reintentos
+    db/                      esquema Drizzle, pool y migraciones
+    modules/auth/            Better Auth
+    modules/enrollment-import/
+      input.ts               límites y tipo de archivo
+      extractor.ts           única llamada a Gemini
+      normalize, dedupe, validate   reglas deterministas, sin red ni base de datos
+      service.ts, repository.ts     casos de uso y persistencia
+      routes.ts              contrato HTTP
+    modules/health/
+  drizzle/                   migraciones SQL
+  smoke/                     evaluación con Gemini real
+  test/                      unit, integration, support
 ```
 
-LangChain, Gemini, Drizzle, pg-boss y Better Auth están instalados y verificados con pruebas, pero
-**todavía no están conectados a la aplicación**.
+pg-boss y el paquete `langchain` (agentes) están verificados con pruebas, pero aún sin uso.
 
 ## Diseño previsto
 

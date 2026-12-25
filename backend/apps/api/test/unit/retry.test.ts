@@ -1,7 +1,7 @@
 import { HumanMessage } from '@langchain/core/messages';
 import { ChatGoogle } from '@langchain/google';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isTransient, withRetry } from '../../smoke/retry.js';
+import { isTransient, withRetry } from '../../src/lib/retry.js';
 
 const options = { attempts: 3, timeoutMs: 50, baseDelayMs: 1 };
 const httpError = (statusCode: number) => Object.assign(new Error('http'), { statusCode });

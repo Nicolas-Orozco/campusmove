@@ -126,3 +126,27 @@ reintento, así que el reintento fallaba al instante.
 **Política.** 30 s por intento y hasta 3 intentos, con espera exponencial, solo ante timeout, fallo de
 red, 408, 429 o 5xx. Los reintentos internos de LangChain se desactivan (`maxRetries: 0`). Hoy vive
 en `apps/api/smoke/`; el Hito 1 decidirá los valores del extractor.
+
+## ADR-015 · Extracción síncrona, sin guardar el material
+
+`POST /api/imports` extrae dentro de la petición (hasta unos 90 s). Con pg-boss habría que guardar
+las imágenes en la base de datos. Se persisten solo el borrador y fragmentos breves como fuente.
+
+## ADR-016 · La IA transcribe; el código decide
+
+Gemini devuelve el texto tal como lo lee. Días, horas, modalidad, duplicados y validez se resuelven
+con funciones puras. Ante una ambigüedad, el valor queda desconocido y se conserva lo leído.
+
+## ADR-017 · Sesión por cookie y control de origen
+
+Better Auth con correo y contraseña. Las escrituras con un `Origin` que no sea la propia API ni esté
+en `FRONTEND_ORIGINS` se rechazan con `403`, porque un formulario `multipart` no pasa por preflight.
+
+## ADR-018 · Límites en memoria
+
+Una extracción simultánea y 20 por hora por estudiante, en memoria del proceso. Si la API pasa a
+tener varias instancias, el contador debe ir a PostgreSQL.
+
+## ADR-019 · Nombres en la base de datos
+
+Tablas y columnas en `snake_case` mediante `casing` de Drizzle; en TypeScript, `camelCase`.

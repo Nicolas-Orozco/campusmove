@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="490" viewBox="0 0 1600 490">
+<rect width="1600" height="490" fill="#ffffff"/>
+<g font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#111111">
+<text x="30" y="60" font-size="34" font-weight="bold">Oferta de matrícula 2027-1</text>
+<text x="30" y="100" font-size="22">Universidad FICTICIA · datos inventados para pruebas</text>
+<rect x="20" y="125" width="1560" height="45" fill="#e8e8e8"/>
+<text x="30" y="155" font-weight="bold">Curso</text>
+<text x="150" y="155" font-weight="bold">Nombre</text>
+<text x="520" y="155" font-weight="bold">Secc.</text>
+<text x="610" y="155" font-weight="bold">Modalidad</text>
+<text x="800" y="155" font-weight="bold">Sede</text>
+<text x="980" y="155" font-weight="bold">Tipo</text>
+<text x="1100" y="155" font-weight="bold">Día</text>
+<text x="1230" y="155" font-weight="bold">Horario</text>
+<text x="1430" y="155" font-weight="bold">Aula</text>
+<text x="30" y="205">ZZ101</text>
+<text x="150" y="205">Algoritmos Imaginarios</text>
+<text x="520" y="205">A1</text>
+<text x="610" y="205">Presencial</text>
+<text x="800" y="205">Campus Norte</text>
+<text x="980" y="205">Teoría</text>
+<text x="1100" y="205">Lunes</text>
+<text x="1230" y="205">08:00 - 10:00</text>
+<text x="1430" y="205">N-201</text>
+<line x1="20" y1="221" x2="1580" y2="221" stroke="#cccccc"/>
+<text x="30" y="255"></text>
+<text x="150" y="255"></text>
+<text x="520" y="255"></text>
+<text x="610" y="255"></text>
+<text x="800" y="255"></text>
+<text x="980" y="255">Laboratorio</text>
+<text x="1100" y="255">Jueves</text>
+<text x="1230" y="255">14:00 - 16:00</text>
+<text x="1430" y="255">L-05</text>
+<line x1="20" y1="271" x2="1580" y2="271" stroke="#cccccc"/>
+<text x="30" y="305">ZZ101</text>
+<text x="150" y="305">Algoritmos Imaginarios</text>
+<text x="520" y="305">A2</text>
+<text x="610" y="305">Virtual</text>
+<text x="800" y="305">—</text>
+<text x="980" y="305">Teoría</text>
+<text x="1100" y="305">Martes</text>
+<text x="1230" y="305">19:00 - 22:00</text>
+<text x="1430" y="305">—</text>
+<line x1="20" y1="321" x2="1580" y2="321" stroke="#cccccc"/>
+<text x="30" y="355">ZZ205</text>
+<text x="150" y="355">Historia de Narnia</text>
+<text x="520" y="355">B1</text>
+<text x="610" y="355">Semipresencial</text>
+<text x="800" y="355">Campus Sur</text>
+<text x="980" y="355">Teoría</text>
+<text x="1100" y="355">Miércoles</text>
+<text x="1230" y="355">11:00 - 13:00</text>
+<text x="1430" y="355">S-110</text>
+<line x1="20" y1="371" x2="1580" y2="371" stroke="#cccccc"/>
+<text x="30" y="405"></text>
+<text x="150" y="405"></text>
+<text x="520" y="405"></text>
+<text x="610" y="405"></text>
+<text x="800" y="405"></text>
+<text x="980" y="405">Práctica</text>
+<text x="1100" y="405">Viernes</text>
+<text x="1230" y="405">11:00 - 13:00</text>
+<text x="1430" y="405">S-112</text>
+<line x1="20" y1="421" x2="1580" y2="421" stroke="#cccccc"/>
+</g></svg>

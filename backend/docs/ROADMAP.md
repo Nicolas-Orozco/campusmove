@@ -1,7 +1,8 @@
 # Roadmap
 
-El Hito 0 está aprobado. El orden de los hitos 1 y 2 lo fijaron los supervisores;
-el resto es una **propuesta**. Ningún hito posterior al 0 está iniciado.
+El Hito 0 está aprobado. El Hito 1 está aprobado localmente, con
+[limitaciones pendientes](plans/HITO_1.md#limitaciones-conocidas). El orden de los hitos 1 y 2 lo fijaron los supervisores;
+el resto es una **propuesta**. Ningún hito posterior al 1 está iniciado.
 
 | Hito | Contenido                                                            | Se acepta cuando                                                        |
 | ---- | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
