@@ -4,7 +4,7 @@ Backend de CampusMove, un MVP para la hackathon CosmoHacks: un sistema agéntico
 universitarios flexibles a partir de las secciones disponibles en matrícula (inicialmente, pregrado
 de la UPC) y acompaña al estudiante durante el semestre.
 
-**Estado:** Hito 1: importación de la oferta de matrícula, catálogo confirmado y autenticación.
+**Estado:** Hito 2: generación determinista de horarios a partir del catálogo confirmado.
 
 ## Requisitos
 
@@ -55,9 +55,14 @@ POST /api/imports                 multipart: text, images (repetible)  -> borrad
 PUT  /api/imports/{id}/draft      { version, draft }                   -> borrador corregido
 POST /api/imports/{id}/confirm    { version }                          -> { catalogId }
 GET  /api/catalogs/{id}           catálogo confirmado
+POST /api/schedules/generate      cursos, disponibilidad y preferencias -> hasta 5 horarios
 ```
 
 Las incidencias con `severity: "error"` impiden confirmar; las `warning` solo informan.
+
+Al generar horarios, revisa `exhaustive` (búsqueda completa o no) y, en cada alternativa,
+`travelVerified`. El endpoint admite una búsqueda a la vez y 60 por hora por estudiante (`429`), y
+responde `503` o `504` si el motor está saturado o tarda demasiado.
 
 ## Comandos
 
@@ -72,6 +77,7 @@ Las incidencias con `severity: "error"` impiden confirmar; las `warning` solo in
 | `pnpm db:migrate`       | Aplica las migraciones                              |
 | `pnpm db:generate`      | Genera una migración desde `src/db/schema.ts`       |
 | `pnpm openapi`          | Regenera `docs/openapi.json`                        |
+| `pnpm bench`            | Benchmark del motor con catálogos sintéticos        |
 | `pnpm format`           | Aplica Prettier                                     |
 | `pnpm db:down`          | Detiene PostgreSQL y conserva los datos             |
 | `pnpm db:logs`          | Logs de PostgreSQL                                  |
@@ -101,5 +107,5 @@ Google usa los datos para mejorar sus productos: **no envíes datos de estudiant
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Decisiones técnicas](docs/DECISIONS.md)
 - [Roadmap](docs/ROADMAP.md)
-- Planes y criterios de aceptación: [Hito 0](docs/plans/HITO_0.md), [Hito 1](docs/plans/HITO_1.md)
+- Planes y criterios de aceptación: [Hito 0](docs/plans/HITO_0.md), [Hito 1](docs/plans/HITO_1.md), [Hito 2](docs/plans/HITO_2.md)
 - [Reglas para agentes y colaboradores](AGENTS.md)

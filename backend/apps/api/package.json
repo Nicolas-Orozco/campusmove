@@ -7,16 +7,17 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
+    "dev": "tsx watch --conditions=@campusmove/source --env-file-if-exists=../../.env src/server.ts",
     "start": "node --env-file-if-exists=../../.env dist/server.js",
     "smoke:gemini": "tsx --env-file-if-exists=../../.env smoke/gemini.ts",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate.ts",
-    "openapi": "tsx scripts/write-openapi.ts"
+    "openapi": "tsx --conditions=@campusmove/source scripts/write-openapi.ts"
   },
   "dependencies": {
+    "@campusmove/scheduling-engine": "workspace:*",
     "@hono/node-server": "^2.1.13",
     "@hono/zod-openapi": "^1.6.5",
     "@langchain/core": "^1.5.7",

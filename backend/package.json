@@ -24,7 +24,8 @@
     "db:logs": "docker compose logs -f postgres",
     "db:generate": "pnpm --filter @campusmove/api db:generate",
     "db:migrate": "pnpm --filter @campusmove/api db:migrate",
-    "openapi": "pnpm --filter @campusmove/api openapi"
+    "openapi": "pnpm --filter @campusmove/api openapi",
+    "bench": "pnpm --filter @campusmove/scheduling-engine bench"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

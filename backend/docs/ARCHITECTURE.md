@@ -2,9 +2,10 @@
 
 Monolito modular, local-first y portable a producción: un proceso Node.js y una base PostgreSQL.
 
-## Estado actual (Hito 1)
+## Estado actual (Hito 2)
 
 ```text
+packages/scheduling-engine/   motor de horarios: TypeScript puro, sin dependencias
 apps/api/
   src/
     server.ts, app.ts        arranque, composición, CORS, errores y sesión
@@ -17,6 +18,7 @@ apps/api/
       normalize, dedupe, validate   reglas deterministas, sin red ni base de datos
       service.ts, repository.ts     casos de uso y persistencia
       routes.ts              contrato HTTP
+    modules/scheduling/      contrato, caso de uso y Worker Threads del motor
     modules/health/
   drizzle/                   migraciones SQL
   smoke/                     evaluación con Gemini real
@@ -61,7 +63,7 @@ flowchart LR
 
 - Cada módulo vive en `src/modules/<nombre>` y expone funciones de servicio; no se leen tablas de
   otro módulo directamente.
-- El núcleo del motor es código puro: sin base de datos, red, reloj ni LLM. La misma entrada produce
+- El núcleo del motor (`packages/scheduling-engine`) es código puro: sin base de datos, red, reloj ni LLM. La misma entrada produce
   la misma salida, con desempates estables. Es el principal objetivo de fast-check.
 - Las herramientas del agente llaman a los mismos servicios que la API y aplican las mismas reglas
   de autorización. El agente no escribe en la base de datos por su cuenta.

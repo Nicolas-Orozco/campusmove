@@ -13,6 +13,9 @@ import {
   createImportService,
   type ImportView,
 } from '../../src/modules/enrollment-import/service.js';
+import { createEnginePool, type EnginePool } from '../../src/modules/scheduling/engine-pool.js';
+import type { ScheduleResponse } from '../../src/modules/scheduling/schema.js';
+import { createSchedulingService } from '../../src/modules/scheduling/service.js';
 import { course, sampleExtraction, section, session } from '../support/extraction.js';
 import { createTempDatabase, type TempDatabase } from '../support/temp-database.js';
 
@@ -22,6 +25,7 @@ const TEXT = 'ZZ101 A1 lunes 08:00-10:00';
 
 let database: TempDatabase;
 let pool: pg.Pool;
+let engines: EnginePool;
 let app: ReturnType<typeof createApp>;
 let next: () => Promise<Extraction>;
 const received: ExtractionInput[] = [];
@@ -31,6 +35,15 @@ beforeAll(async () => {
   pool = createPool(database.url);
   const db = createDatabase(pool);
   await runMigrations(db);
+  engines = createEnginePool();
+  const imports = createImportService({
+    db,
+    extractor: (input) => {
+      received.push(input);
+      return next();
+    },
+    maxImportsPerHour: 50,
+  });
   app = createApp({
     checkDatabase: () => Promise.resolve(true),
     auth: createAuth({
@@ -39,19 +52,17 @@ beforeAll(async () => {
       baseURL: 'http://localhost:3000',
       trustedOrigins: [ORIGIN],
     }),
-    imports: createImportService({
-      db,
-      extractor: (input) => {
-        received.push(input);
-        return next();
-      },
-      maxImportsPerHour: 50,
+    imports,
+    scheduling: createSchedulingService({
+      getCatalog: (userId, id) => imports.getCatalog(userId, id),
+      engine: engines.run,
     }),
     frontendOrigins: [ORIGIN],
   });
 });
 
 afterAll(async () => {
+  await engines.close();
   await pool.end();
   await database.drop();
 });
@@ -216,6 +227,53 @@ describe('importación y catálogo', () => {
       expect(Object.values((await response.json()) as object)).toEqual([[]]);
     }
     expect((await app.request(`/api/imports/${draft.id}`, json(ana, 'GET'))).status).toBe(200);
+  });
+
+  it('genera horarios solo desde el catálogo propio y sin modificar nada', async () => {
+    const draft = await createImport(ana);
+    const confirmed = await app.request(
+      `/api/imports/${draft.id}/confirm`,
+      json(ana, 'POST', { version: draft.version }),
+    );
+    const { catalogId } = (await confirmed.json()) as { catalogId: string };
+    const read = () => app.request(`/api/catalogs/${catalogId}`, json(ana, 'GET'));
+    const before = (await (await read()).json()) as { courses: { id: string }[] };
+    const courseId = before.courses[0]?.id;
+    const body = {
+      catalogId,
+      courses: [{ courseId }],
+      availability: ['lunes', 'jueves'].map((day) => ({ day, start: '07:00', end: '22:00' })),
+      preferences: [{ type: 'shift', shift: 'morning' }],
+    };
+    const generate = (cookie: string, payload: unknown = body) =>
+      app.request('/api/schedules/generate', json(cookie, 'POST', payload));
+
+    const response = await generate(ana);
+    const result = (await response.json()) as ScheduleResponse;
+    expect(response.status).toBe(200);
+    expect(result).toMatchObject({ outcome: 'found', exhaustive: true, timezone: 'America/Lima' });
+    expect(result.alternatives[0]).toMatchObject({ rank: 1, score: 50 });
+    expect(result.alternatives[0]?.sections[0]?.section.sessions).toHaveLength(2);
+    expect(result.alternatives[0]?.freeSlots[0]).toEqual({
+      day: 'lunes',
+      start: '07:00',
+      end: '08:00',
+      minutes: 60,
+    });
+    expect(await (await read()).json()).toEqual(before);
+
+    expect((await generate('')).status).toBe(401);
+    const foreign = await generate(beto);
+    expect(foreign.status).toBe(404);
+    expect(await errorCode(foreign)).toBe('not_found');
+
+    const unknown = await generate(ana, { ...body, courses: [{ courseId: catalogId }] });
+    expect(await errorCode(unknown)).toBe('unknown_course');
+    const invalid = await generate(ana, {
+      ...body,
+      preferences: [{ type: 'travel', required: true }],
+    });
+    expect(invalid.status).toBe(400);
   });
 
   it('borra la importación junto con su catálogo', async () => {

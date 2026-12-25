@@ -150,3 +150,30 @@ tener varias instancias, el contador debe ir a PostgreSQL.
 ## ADR-019 · Nombres en la base de datos
 
 Tablas y columnas en `snake_case` mediante `casing` de Drizzle; en TypeScript, `camelCase`.
+
+## ADR-020 · El motor es un paquete sin dependencias
+
+`@campusmove/scheduling-engine` no conoce HTTP, base de datos ni LLM, para que la API y el futuro
+agente lo compartan. La condición de exportación `@campusmove/source` hace que typecheck, pruebas y
+`dev` lean su código fuente; la versión compilada usa `dist`.
+
+## ADR-021 · Presupuesto en nodos y poda solo monótona
+
+Un límite de tiempo haría que el resultado dependiera de la máquina. Solo se poda con reglas que un
+horario parcial ya incumple para siempre, y por eso los traslados se comprueban entre todos los
+pares de actividades del día.
+
+## ADR-022 · Horarios equivalentes agrupados
+
+Las secciones de un curso con el mismo horario, lugar y modalidad son una sola opción. Las cinco
+propuestas son así horarios distintos, y las demás secciones se listan como alternativas.
+
+## ADR-023 · El motor se ejecuta en Worker Threads
+
+Es CPU síncrona y bloqueaba la API. Un pool propio y pequeño basta: hilos y cola acotados, y cancelar
+significa terminar el hilo. No requiere dependencias ni procesos aparte.
+
+## ADR-024 · Poda por puntuación con cotas por preferencia
+
+Se poda solo si la cota es estrictamente peor que la K-ésima solución, así que el resultado es el de
+la búsqueda completa. `freeTime` no tiene cota útil segura y se acota por 1.

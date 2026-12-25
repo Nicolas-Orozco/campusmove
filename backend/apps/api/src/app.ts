@@ -10,10 +10,13 @@ import { registerAuthRoutes } from './modules/auth/routes.js';
 import { registerImportRoutes } from './modules/enrollment-import/routes.js';
 import type { ImportService } from './modules/enrollment-import/service.js';
 import { registerHealthRoutes, type HealthDependencies } from './modules/health/routes.js';
+import { registerSchedulingRoutes } from './modules/scheduling/routes.js';
+import type { SchedulingService } from './modules/scheduling/service.js';
 
 export interface AppDependencies extends HealthDependencies {
   auth: AuthGateway;
   imports: ImportService;
+  scheduling: SchedulingService;
   frontendOrigins?: string[];
   /** Origen público de la propia API, por si hay un proxy delante. */
   publicOrigin?: string;
@@ -77,13 +80,14 @@ export function createApp(deps: AppDependencies): OpenAPIHono<AppEnv> {
     await next();
   });
   // Cada patrón `/*` cubre también su ruta base.
-  for (const path of ['/api/imports/*', '/api/catalogs/*']) {
+  for (const path of ['/api/imports/*', '/api/catalogs/*', '/api/schedules/*']) {
     app.use(path, requireUser);
   }
 
   registerHealthRoutes(app, deps);
   registerAuthRoutes(app, deps.auth);
   registerImportRoutes(app, deps.imports);
+  registerSchedulingRoutes(app, deps.scheduling);
 
   app.doc31('/openapi.json', OPENAPI_INFO);
 
@@ -97,6 +101,7 @@ export function buildOpenApiDocument() {
     checkDatabase: unused,
     auth: { handler: unused, getUserId: unused },
     imports: {} as ImportService,
+    scheduling: {} as SchedulingService,
   });
   return app.getOpenAPI31Document(OPENAPI_INFO);
 }

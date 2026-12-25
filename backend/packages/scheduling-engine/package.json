@@ -1,0 +1,24 @@
+{
+  "name": "@campusmove/scheduling-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    ".": {
+      "@campusmove/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "bench": "tsx bench/benchmark.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}
