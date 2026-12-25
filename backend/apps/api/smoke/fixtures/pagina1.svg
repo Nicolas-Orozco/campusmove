@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="340" viewBox="0 0 1600 340">
+<rect width="1600" height="340" fill="#ffffff"/>
+<g font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#111111">
+<text x="30" y="60" font-size="34" font-weight="bold">Secciones disponibles (página 1 de 2)</text>
+<text x="30" y="100" font-size="22">Universidad FICTICIA · datos inventados para pruebas</text>
+<rect x="20" y="125" width="1560" height="45" fill="#e8e8e8"/>
+<text x="30" y="155" font-weight="bold">Curso</text>
+<text x="150" y="155" font-weight="bold">Nombre</text>
+<text x="520" y="155" font-weight="bold">Secc.</text>
+<text x="610" y="155" font-weight="bold">Modalidad</text>
+<text x="800" y="155" font-weight="bold">Sede</text>
+<text x="980" y="155" font-weight="bold">Tipo</text>
+<text x="1100" y="155" font-weight="bold">Día</text>
+<text x="1230" y="155" font-weight="bold">Horario</text>
+<text x="1430" y="155" font-weight="bold">Aula</text>
+<text x="30" y="205">ZZ310</text>
+<text x="150" y="205">Robótica de Juguete</text>
+<text x="520" y="205">C1</text>
+<text x="610" y="205">Presencial</text>
+<text x="800" y="205">Campus Norte</text>
+<text x="980" y="205">Teoría</text>
+<text x="1100" y="205">Lunes</text>
+<text x="1230" y="205">07:00 - 09:00</text>
+<text x="1430" y="205">N-101</text>
+<line x1="20" y1="221" x2="1580" y2="221" stroke="#cccccc"/>
+<text x="30" y="255">ZZ310</text>
+<text x="150" y="255">Robótica de Juguete</text>
+<text x="520" y="255">C2</text>
+<text x="610" y="255">Presencial</text>
+<text x="800" y="255">Campus Sur</text>
+<text x="980" y="255">Teoría</text>
+<text x="1100" y="255">Sábado</text>
+<text x="1230" y="255">09:00 - 12:00</text>
+<text x="1430" y="255">S-201</text>
+<line x1="20" y1="271" x2="1580" y2="271" stroke="#cccccc"/>
+</g></svg>

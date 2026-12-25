@@ -3,9 +3,9 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { integer, pgTable, text } from 'drizzle-orm/pg-core';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app.js';
 import { createPool, isDatabaseUp } from '../../src/db/pool.js';
 import { applySchema } from '../support/drizzle-schema.js';
+import { testApp } from '../support/test-app.js';
 import { createTempDatabase, type TempDatabase } from '../support/temp-database.js';
 
 const probe = pgTable('probe', {
@@ -44,13 +44,13 @@ describe('PostgreSQL', () => {
   });
 
   it('se refleja en GET /health', async () => {
-    const app = createApp({ checkDatabase: () => isDatabaseUp(pool) });
+    const app = testApp(() => isDatabaseUp(pool));
     expect((await app.request('/health')).status).toBe(200);
   });
 
   it('responde 503 si no hay servidor', async () => {
     const unreachable = createPool('postgres://nobody:nothing@127.0.0.1:1/none');
-    const app = createApp({ checkDatabase: () => isDatabaseUp(unreachable) });
+    const app = testApp(() => isDatabaseUp(unreachable));
 
     expect((await app.request('/health')).status).toBe(503);
     await unreachable.end();

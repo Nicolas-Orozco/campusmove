@@ -1,4 +1,5 @@
 import { createRoute, z, type OpenAPIHono } from '@hono/zod-openapi';
+import type { AppEnv } from '../../lib/http.js';
 
 const healthSchema = z
   .object({
@@ -28,7 +29,7 @@ export interface HealthDependencies {
   checkDatabase: () => Promise<boolean>;
 }
 
-export function registerHealthRoutes(app: OpenAPIHono, deps: HealthDependencies): void {
+export function registerHealthRoutes(app: OpenAPIHono<AppEnv>, deps: HealthDependencies): void {
   app.openapi(healthRoute, async (c) => {
     c.header('Cache-Control', 'no-store');
     if (await deps.checkDatabase()) {

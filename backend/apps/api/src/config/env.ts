@@ -1,10 +1,30 @@
 import { z } from 'zod';
 
+/** Una variable vacía en `.env` equivale a no definida. */
+const optional = z
+  .string()
+  .optional()
+  .transform((value) => value || undefined);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   HOST: z.string().min(1).default('127.0.0.1'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: z.url().default('http://localhost:3000'),
+  FRONTEND_ORIGINS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.url().transform((value) => new URL(value).origin))),
+  GOOGLE_API_KEY: optional,
+  GEMINI_MODEL: optional.transform((value) => value ?? 'gemini-3.5-flash-lite'),
 });
 
 export type Env = z.infer<typeof envSchema>;
