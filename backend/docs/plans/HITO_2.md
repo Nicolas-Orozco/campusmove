@@ -254,6 +254,4 @@ de resultados claramente mejores. Con el perfil «turno + concentrar» la tenden
 
 ## Mejoras pendientes
 
-- **Modalidad explícita por sesión** en el catálogo del Hito 1: añadir el campo a la extracción, al
-  borrador, a la base de datos (con migración) y al contrato, y usarlo en el motor en lugar de
-  deducirlo del texto del aula.
+- ~~Modalidad explícita por sesión en el catálogo~~: incorporada en el [Hito 3](HITO_3.md).

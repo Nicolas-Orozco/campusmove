@@ -69,6 +69,12 @@ export function parseModality(value: string): 'presencial' | 'virtual' | 'hibrid
   return virtual ? 'virtual' : 'presencial';
 }
 
+/** Una sesión es presencial o virtual: «híbrida» no dice cuál es. */
+function parseSessionModality(value: string): Session['modality'] {
+  const modality = parseModality(value);
+  return modality === 'hibrida' ? null : modality;
+}
+
 export function parseSessionType(value: string): Session['type'] {
   const text = fold(value);
   if (/^lab/.test(text)) return 'laboratorio';
@@ -120,6 +126,7 @@ export function toDraft(extraction: Extraction, sourceIds: readonly string[]): D
             end,
             type: read(session.type, parseSessionType),
             location: clip(session.location),
+            modality: read(session.modality, parseSessionModality),
             frequency: clip(session.frequency),
             asynchronous: session.asynchronous,
             raw: unread

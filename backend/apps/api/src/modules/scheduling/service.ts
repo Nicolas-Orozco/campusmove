@@ -91,7 +91,7 @@ function toRequest(input: ScheduleInput, catalog: Catalog, maxNodes: number | un
           end: session.end === null ? null : toMinutes(session.end),
           asynchronous: session.asynchronous,
           frequency: session.frequency,
-          modality: sessionModality(session.location),
+          modality: session.modality ?? sessionModality(session.location),
         })),
       })),
     };

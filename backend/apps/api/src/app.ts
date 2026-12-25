@@ -6,10 +6,13 @@ import { routePath } from 'hono/route';
 import { AppError } from './lib/errors.js';
 import type { AppEnv } from './lib/http.js';
 import type { AuthGateway } from './modules/auth/auth.js';
+import { registerAgentRoutes } from './modules/agent/routes.js';
+import type { AgentService } from './modules/agent/service.js';
 import { registerAuthRoutes } from './modules/auth/routes.js';
 import { registerImportRoutes } from './modules/enrollment-import/routes.js';
 import type { ImportService } from './modules/enrollment-import/service.js';
 import { registerHealthRoutes, type HealthDependencies } from './modules/health/routes.js';
+import type { RunService } from './modules/scheduling/runs.js';
 import { registerSchedulingRoutes } from './modules/scheduling/routes.js';
 import type { SchedulingService } from './modules/scheduling/service.js';
 
@@ -17,6 +20,8 @@ export interface AppDependencies extends HealthDependencies {
   auth: AuthGateway;
   imports: ImportService;
   scheduling: SchedulingService;
+  agent: AgentService;
+  runs: RunService;
   frontendOrigins?: string[];
   /** Origen público de la propia API, por si hay un proxy delante. */
   publicOrigin?: string;
@@ -80,7 +85,13 @@ export function createApp(deps: AppDependencies): OpenAPIHono<AppEnv> {
     await next();
   });
   // Cada patrón `/*` cubre también su ruta base.
-  for (const path of ['/api/imports/*', '/api/catalogs/*', '/api/schedules/*']) {
+  for (const path of [
+    '/api/imports/*',
+    '/api/catalogs/*',
+    '/api/schedules/*',
+    '/api/schedule-runs/*',
+    '/api/conversations/*',
+  ]) {
     app.use(path, requireUser);
   }
 
@@ -88,6 +99,7 @@ export function createApp(deps: AppDependencies): OpenAPIHono<AppEnv> {
   registerAuthRoutes(app, deps.auth);
   registerImportRoutes(app, deps.imports);
   registerSchedulingRoutes(app, deps.scheduling);
+  registerAgentRoutes(app, deps.agent, deps.runs);
 
   app.doc31('/openapi.json', OPENAPI_INFO);
 
@@ -102,6 +114,8 @@ export function buildOpenApiDocument() {
     auth: { handler: unused, getUserId: unused },
     imports: {} as ImportService,
     scheduling: {} as SchedulingService,
+    agent: {} as AgentService,
+    runs: {} as RunService,
   });
   return app.getOpenAPI31Document(OPENAPI_INFO);
 }

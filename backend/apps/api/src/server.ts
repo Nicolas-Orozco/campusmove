@@ -1,12 +1,16 @@
 import { serve } from '@hono/node-server';
+import { ChatGoogle } from '@langchain/google';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { createDatabase } from './db/client.js';
 import { createPool, isDatabaseUp } from './db/pool.js';
+import { createAgentRunner } from './modules/agent/runner.js';
+import { createAgentService } from './modules/agent/service.js';
 import { createAuth } from './modules/auth/auth.js';
 import { createGeminiExtractor } from './modules/enrollment-import/extractor.js';
 import { createImportService } from './modules/enrollment-import/service.js';
 import { createEnginePool } from './modules/scheduling/engine-pool.js';
+import { createRunService } from './modules/scheduling/runs.js';
 import { createSchedulingService } from './modules/scheduling/service.js';
 
 // El material de los estudiantes no debe salir hacia servicios de trazas de LangChain.
@@ -24,6 +28,23 @@ const imports = createImportService({
 
 const engine = createEnginePool();
 
+const scheduling = createSchedulingService({
+  getCatalog: (userId, id) => imports.getCatalog(userId, id),
+  engine: engine.run,
+});
+const runs = createRunService({ db, listCatalogs: (userId) => imports.listCatalogs(userId) });
+const agent = createAgentService({
+  db,
+  getCatalog: (userId, id) => imports.getCatalog(userId, id),
+  scheduling,
+  runs,
+  runner: env.GOOGLE_API_KEY
+    ? createAgentRunner(
+        new ChatGoogle({ model: env.GEMINI_MODEL, apiKey: env.GOOGLE_API_KEY, maxRetries: 1 }),
+      )
+    : null,
+});
+
 const app = createApp({
   checkDatabase: () => isDatabaseUp(pool),
   auth: createAuth({
@@ -33,10 +54,9 @@ const app = createApp({
     trustedOrigins: env.FRONTEND_ORIGINS,
   }),
   imports,
-  scheduling: createSchedulingService({
-    getCatalog: (userId, id) => imports.getCatalog(userId, id),
-    engine: engine.run,
-  }),
+  scheduling,
+  agent,
+  runs,
   frontendOrigins: env.FRONTEND_ORIGINS,
   publicOrigin: new URL(env.BETTER_AUTH_URL).origin,
 });
