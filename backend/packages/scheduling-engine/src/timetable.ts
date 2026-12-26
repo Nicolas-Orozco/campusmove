@@ -16,8 +16,19 @@ const byEvent = (a: Event, b: Event): number => {
   return byTime(a, b) || (first < second ? -1 : first > second ? 1 : 0);
 };
 
+/**
+ * Con qué se compara un lugar: sin tildes, mayúsculas, espacios repetidos ni un «Sede» o «Campus»
+ * inicial. No hay coincidencias aproximadas: dos nombres distintos siguen siendo dos lugares.
+ */
 export const placeKey = (place: string): string =>
-  place.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
+  place
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
+    // Solo si queda un nombre detrás.
+    .replace(/^(?:sede|campus)(?: ?: ?| )(?=\S)/, '');
 
 export interface World {
   availability: Interval[];

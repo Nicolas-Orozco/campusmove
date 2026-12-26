@@ -1,0 +1,38 @@
+Oferta de matrícula de pregrado (datos ficticios)
+
+Curso DM101 - Cálculo Aplicado (4 créditos)
+  Sección A1 | Presencial | Sede: Monterrico
+    Lunes 07:00-09:00 Teoría
+    Miércoles 07:00-09:00 Teoría
+  Sección B2 | Presencial | Sede: San Isidro
+    Martes 19:00-22:00 Teoría
+  Sección V3 | Virtual
+    Jueves 07:00-10:00 Teoría
+
+Curso DM205 - Algoritmos y Estructuras (5 créditos)
+  Sección A1 | Presencial | Sede: Monterrico
+    Lunes 09:00-11:00 Teoría
+    Viernes 09:00-11:00 Laboratorio
+  Sección H2 | Híbrida | Sede: San Miguel
+    Miércoles 19:00-21:00 Teoría (Presencial)
+    Sábado 08:00-10:00 Laboratorio (Virtual)
+
+Curso DM310 - Bases de Datos (4 créditos)
+  Sección V1 | Virtual
+    Martes 07:00-09:00 Teoría
+    Jueves 17:00-19:00 Práctica
+  Sección B1 | Presencial | Sede: Villa
+    Viernes 14:00-17:00 Teoría
+
+Curso DM150 - Comunicación Profesional (3 créditos)
+  Sección C1 | Presencial | Sede: San Isidro
+    Miércoles 11:00-13:00 Teoría
+  Sección V2 | Virtual
+    Sábado 10:00-12:00 Teoría
+
+Curso DM220 - Estadística (4 créditos)
+  Sección A1 | Presencial | Sede: Monterrico
+    Martes 09:00-11:00 Teoría
+    Jueves 11:00-13:00 Teoría
+  Sección V2 | Virtual
+    Lunes 19:00-22:00 Teoría

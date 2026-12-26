@@ -23,6 +23,7 @@ recomendaciones contextuales. Público inicial: pregrado de la UPC (Perú).
 | P6  | Agente capaz de usar herramientas del dominio                                         |
 | P7  | Recomendaciones proactivas, opcionales y contextualizadas                             |
 | P8  | Plan B: importar directamente un horario ya confirmado                                |
+| P9  | Contexto personal declarado, editable y sin texto libre                               |
 
 ## Reglas de negocio
 
@@ -32,6 +33,9 @@ recomendaciones contextuales. Público inicial: pregrado de la UPC (Perú).
 3. Ningún dato extraído se usa para generar horarios sin confirmación del estudiante.
 4. El agente puede proponer cambios, pero no aplicarlos a un horario confirmado sin autorización.
 5. Una recomendación ignorada no está rechazada: no se infiere una preferencia negativa de ella.
+6. CampusMove no busca ocupar cada espacio libre: ofrece oportunidades útiles, condicionales y
+   opcionales. Un tramo sin clases ni compromisos no es disponibilidad real, y lo que el estudiante
+   quiere hacer en un momento no se convierte en preferencia permanente.
 
 ## Fuera del alcance del MVP
 

@@ -29,7 +29,7 @@ export const propose = (slotId: string, extra: Record<string, unknown> = {}): Sc
       slotId,
       kind: 'study',
       title: 'Repasar ZZ101',
-      reason: 'La clase acaba de terminar.',
+      reason: 'Si te quedas después de clase, podrías repasar.',
       minutes: 45,
       ...extra,
     },

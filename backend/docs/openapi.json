@@ -1715,7 +1715,11 @@
               "study",
               "task",
               "rest",
+              "physical",
               "leisure",
+              "food",
+              "social",
+              "personal",
               "other"
             ]
           },
@@ -2169,7 +2173,11 @@
                     "study",
                     "task",
                     "rest",
+                    "physical",
                     "leisure",
+                    "food",
+                    "social",
+                    "personal",
                     "other",
                     null
                   ]
@@ -2241,7 +2249,11 @@
                     "study",
                     "task",
                     "rest",
+                    "physical",
                     "leisure",
+                    "food",
+                    "social",
+                    "personal",
                     "other"
                   ]
                 },
@@ -2446,6 +2458,330 @@
             "additionalProperties": false
           }
         ]
+      },
+      "StudentContextView": {
+        "type": "object",
+        "properties": {
+          "context": {
+            "$ref": "#/components/schemas/StudentContext"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                },
+                "block": {
+                  "type": "string",
+                  "enum": [
+                    "commitment",
+                    "rest"
+                  ]
+                },
+                "classLabel": {
+                  "type": "string"
+                },
+                "classStart": {
+                  "type": "string"
+                },
+                "classEnd": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "day",
+                "start",
+                "end",
+                "block",
+                "classLabel",
+                "classStart",
+                "classEnd"
+              ]
+            }
+          },
+          "reoptimization": {
+            "type": "object",
+            "properties": {
+              "needed": {
+                "type": "boolean"
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "needed",
+              "reasons"
+            ]
+          }
+        },
+        "required": [
+          "context",
+          "version",
+          "updatedAt",
+          "conflicts",
+          "reoptimization"
+        ]
+      },
+      "StudentContext": {
+        "type": "object",
+        "properties": {
+          "availability": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Interval"
+            },
+            "maxItems": 50
+          },
+          "commitments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Commitment"
+            },
+            "maxItems": 50
+          },
+          "protectedBlocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Interval"
+            },
+            "maxItems": 50
+          },
+          "travelTimes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "to": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "minutes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1440
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "minutes"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 100
+          },
+          "homePlace": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "remotePlace": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "preferences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Preference"
+            },
+            "maxItems": 6
+          },
+          "activities": {
+            "type": "object",
+            "properties": {
+              "study": {
+                "type": "object",
+                "properties": {
+                  "interest": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no"
+                    ]
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 240
+                  }
+                },
+                "required": [
+                  "interest"
+                ],
+                "additionalProperties": false
+              },
+              "rest": {
+                "type": "object",
+                "properties": {
+                  "interest": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no"
+                    ]
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 240
+                  }
+                },
+                "required": [
+                  "interest"
+                ],
+                "additionalProperties": false
+              },
+              "physical": {
+                "type": "object",
+                "properties": {
+                  "interest": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no"
+                    ]
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 240
+                  }
+                },
+                "required": [
+                  "interest"
+                ],
+                "additionalProperties": false
+              },
+              "leisure": {
+                "type": "object",
+                "properties": {
+                  "interest": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no"
+                    ]
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 240
+                  }
+                },
+                "required": [
+                  "interest"
+                ],
+                "additionalProperties": false
+              },
+              "food": {
+                "type": "object",
+                "properties": {
+                  "interest": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no"
+                    ]
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 240
+                  }
+                },
+                "required": [
+                  "interest"
+                ],
+                "additionalProperties": false
+              },
+              "social": {
+                "type": "object",
+                "properties": {
+                  "interest": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no"
+                    ]
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 240
+                  }
+                },
+                "required": [
+                  "interest"
+                ],
+                "additionalProperties": false
+              },
+              "personal": {
+                "type": "object",
+                "properties": {
+                  "interest": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no"
+                    ]
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 240
+                  }
+                },
+                "required": [
+                  "interest"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "afterLastClass": {
+            "type": "string",
+            "enum": [
+              "go_home",
+              "study",
+              "rest",
+              "physical",
+              "leisure",
+              "social",
+              "varies"
+            ]
+          }
+        },
+        "additionalProperties": false
       }
     },
     "parameters": {}
@@ -4942,6 +5278,7 @@
     },
     "/api/companion/free-slots": {
       "get": {
+        "summary": "Tramos sin clases ni compromisos registrados; no es la disponibilidad real",
         "tags": [
           "companion"
         ],
@@ -5445,6 +5782,174 @@
             }
           },
           "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/context": {
+      "get": {
+        "tags": [
+          "context"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Contexto declarado, con sus choques con el horario confirmado",
+        "responses": {
+          "200": {
+            "description": "Contexto declarado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentContextView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "context"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Sustituye el contexto completo; no cambia el horario confirmado",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "context": {
+                    "$ref": "#/components/schemas/StudentContext"
+                  }
+                },
+                "required": [
+                  "version",
+                  "context"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contexto declarado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentContextView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "context"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Borra lo declarado",
+        "responses": {
+          "204": {
+            "description": "Borrado"
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
             "description": "Error",
             "content": {
               "application/json": {

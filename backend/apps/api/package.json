@@ -17,7 +17,10 @@
     "smoke:adaptive": "tsx --conditions=@campusmove/source --env-file-if-exists=../../.env smoke/adaptive.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate.ts",
-    "openapi": "tsx --conditions=@campusmove/source scripts/write-openapi.ts"
+    "openapi": "tsx --conditions=@campusmove/source scripts/write-openapi.ts",
+    "demo:seed": "tsx --conditions=@campusmove/source --env-file-if-exists=../../.env demo/seed.ts",
+    "demo:serve": "tsx --conditions=@campusmove/source --env-file-if-exists=../../.env demo/serve.ts",
+    "smoke:autonomy": "tsx --conditions=@campusmove/source --env-file-if-exists=../../.env smoke/autonomy.ts"
   },
   "dependencies": {
     "@campusmove/scheduling-engine": "workspace:*",

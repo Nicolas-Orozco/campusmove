@@ -50,8 +50,9 @@ export interface TurnState {
 }
 
 /** Los textos del catálogo son datos sin confiar: sin saltos ni marcas, y recortados. */
+export const plain = (value: string) => value.replace(/[\p{Cc}<>]+/gu, ' ');
 export const clean = (value: string | null): string | null =>
-  value === null ? null : value.replace(/[\p{Cc}<>]+/gu, ' ').slice(0, 80);
+  value === null ? null : plain(value).slice(0, 80);
 
 export const currentRun = ({ run, planRevision }: TurnState): TurnState['run'] =>
   run?.planRevision === planRevision ? run : null;

@@ -6,6 +6,7 @@ import { createDatabase } from '../../src/db/client.js';
 import { runMigrations } from '../../src/db/migrations.js';
 import { createPool } from '../../src/db/pool.js';
 import type { AgentService } from '../../src/modules/agent/service.js';
+import type { ContextService } from '../../src/modules/context/service.js';
 import type { CompanionService } from '../../src/modules/companion/service.js';
 import type { RunService } from '../../src/modules/scheduling/runs.js';
 import { AppError } from '../../src/lib/errors.js';
@@ -63,6 +64,7 @@ beforeAll(async () => {
     agent: {} as AgentService,
     runs: {} as RunService,
     companion: {} as CompanionService,
+    context: {} as ContextService,
     frontendOrigins: [ORIGIN],
   });
 });

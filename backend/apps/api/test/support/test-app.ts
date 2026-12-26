@@ -1,5 +1,6 @@
 import { createApp } from '../../src/app.js';
 import type { AgentService } from '../../src/modules/agent/service.js';
+import type { ContextService } from '../../src/modules/context/service.js';
 import type { CompanionService } from '../../src/modules/companion/service.js';
 import type { RunService } from '../../src/modules/scheduling/runs.js';
 import type { ImportService } from '../../src/modules/enrollment-import/service.js';
@@ -18,5 +19,6 @@ export function testApp(checkDatabase: () => Promise<boolean>) {
     agent: {} as AgentService,
     runs: {} as RunService,
     companion: {} as CompanionService,
+    context: {} as ContextService,
   });
 }

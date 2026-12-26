@@ -3,10 +3,9 @@
 Los Hitos 0 a 3 están aprobados (el [1](plans/HITO_1.md#limitaciones-conocidas), el
 [2](plans/HITO_2.md#limitaciones-conocidas) y el [3](plans/HITO_3.md#limitaciones-conocidas) con
 limitaciones documentadas; el 3, para el MVP). El
-[Hito 4](plans/HITO_4.md#limitaciones-conocidas) está aprobado para el MVP. El
-[Hito 5](plans/HITO_5.md#limitaciones-conocidas) está aprobado funcionalmente, con sus umbrales y
-limitaciones aceptados para el MVP; falta la revisión del PR. Los supervisores fijaron los
-hitos 1 a 7; el 6 y el 7 no están iniciados.
+[Hito 4](plans/HITO_4.md#limitaciones-conocidas) está aprobado para el MVP y el
+[Hito 5](plans/HITO_5.md#limitaciones-conocidas), aprobado y fusionado. El
+[Hito 6A](plans/HITO_6.md) está implementado y pendiente de revisión del PR; el 7 no está iniciado.
 
 | Hito      | Contenido                                                            | Se acepta cuando                                                      |
 | --------- | -------------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -32,8 +31,8 @@ Requisito previo: el smoke test de Gemini pasando y muestras de matrícula UPC a
 
 ## Pendiente para la integración final
 
-- Medir las llamadas al modelo de los intentos fallidos, hoy sin registrar.
-- Verificar el [disparo automático del cron](plans/HITO_4.md#resultados) de acompañamiento.
+- Conectar el frontend y probar de extremo a extremo ([guía](INTEGRACION_FRONTEND.md)).
+- Decidir qué hacer con los bloques que el frontend permite editar y el backend no guarda.
 
 ## Riesgos pendientes
 

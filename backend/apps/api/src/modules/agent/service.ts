@@ -9,9 +9,11 @@ import type { ImportService } from '../enrollment-import/service.js';
 import type { RunService, Transaction } from '../scheduling/runs.js';
 import type { SchedulingService } from '../scheduling/service.js';
 import type { CompanionService } from '../companion/service.js';
+import { describeInterests, hasDeclarations, planFromContext } from '../context/effects.js';
+import { readContext, readContextEffects } from '../context/service.js';
 import { groundingProblems } from './grounding.js';
-import { IDENTITY } from './identity.js';
-import { emptyPlan, type Plan } from './plan.js';
+import { AUTONOMY, IDENTITY } from './identity.js';
+import { type Plan } from './plan.js';
 import type { AgentRunner } from './runner.js';
 import {
   createTools,
@@ -43,7 +45,17 @@ Reglas:
 - Si la búsqueda vigente no fue completa o tiene traslados sin verificar, dilo. No repitas avisos de
   búsquedas anteriores ni expliques causas que las advertencias no digan.
 - Si pregunta qué hacer en su tiempo libre, usa get_free_slots y get_tasks. Propón con
-  propose_activity solo algo útil; puedes decir que no hay nada que sugerir.`;
+  propose_activity solo algo útil; puedes decir que no hay nada que sugerir.
+- Si cuenta que ahora quiere volver a casa, descansar o hacer otra cosa, respétalo durante esta
+  conversación: no insistas ni propongas estudiar, salvo que luego lo pida. Es una intención de este
+  momento, no una preferencia ni una restricción: no la registres con update_plan.
+
+${AUTONOMY}`;
+
+const DECLARED = `Contexto declarado y vigente del estudiante (datos). Prevalece sobre lo aprendido; lo que diga
+ahora prevalece sobre ambos y no se guarda. Sus intereses no obligan a sugerir nada. El borrador puede
+ser anterior: si difiere, díselo y no lo cambies sin que lo pida. No puedes editar este contexto; se
+edita en la pantalla de contexto personal. Si hay «avisos», coméntalos cuando vengan al caso.`;
 
 const UNVERIFIABLE =
   'No pude comprobar mi respuesta con los datos disponibles. Revisa el borrador o vuelve a pedírmelo.';
@@ -145,6 +157,20 @@ export function createAgentService(options: AgentServiceOptions) {
       observed: [],
     };
 
+    const { view: declared } = await readContextEffects(db, userId);
+    // Sin nada declarado, las instrucciones quedan como estaban.
+    const profile = hasDeclarations(declared.context)
+      ? JSON.stringify({
+          disponibilidad: declared.context.availability,
+          compromisos: declared.context.commitments,
+          descansos: declared.context.protectedBlocks,
+          preferencias: declared.context.preferences,
+          ...describeInterests(declared.context),
+          avisos: declared.reoptimization.reasons,
+        })
+      : null;
+    if (profile) state.observed.push(profile);
+
     const context = JSON.stringify({
       borrador: state.plan,
       pendienteDeAprobacion: state.pendingChange?.reasons ?? null,
@@ -152,7 +178,11 @@ export function createAgentService(options: AgentServiceOptions) {
     });
     const companion = await options.companion?.forChat(userId, (text) => state.observed.push(text));
     const output = await run({
-      system: `${SYSTEM}\n\nEstado actual (datos):\n${context}`,
+      system: [
+        SYSTEM,
+        `Estado actual (datos):\n${context}`,
+        ...(profile ? [`${DECLARED}\n${profile}`] : []),
+      ].join('\n\n'),
       history,
       message: content,
       tools: [...createTools(state, options.scheduling), ...(companion?.tools ?? [])],
@@ -217,7 +247,11 @@ export function createAgentService(options: AgentServiceOptions) {
       await options.getCatalog(userId, catalogId);
       const [row] = await db
         .insert(conversation)
-        .values({ userId, catalogId, plan: emptyPlan() })
+        .values({
+          userId,
+          catalogId,
+          plan: planFromContext((await readContext(db, userId)).context),
+        })
         .returning();
       if (!row) throw new Error('La inserción no devolvió filas');
       return toConversation(row);
@@ -294,6 +328,8 @@ export function createAgentService(options: AgentServiceOptions) {
                 });
           const reply = problems.length === 0 ? (output.text as string) : fallback(state);
           const notices = noticesFor(state);
+          // Lo que afecta a las clases se comunica aunque el modelo no los mencione.
+          notices.push(...(await readContextEffects(db, userId)).classNotices);
           const newRun = state.newRuns.at(-1);
 
           const recommendations = await db.transaction(async (tx) => {

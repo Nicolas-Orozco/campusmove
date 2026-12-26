@@ -4,13 +4,25 @@
  */
 import { tool } from 'langchain';
 import { z } from 'zod';
-import { clean } from '../agent/tools.js';
+import { clean, plain } from '../agent/tools.js';
+import { declaredMinutes, describeInterests, isDeclined } from '../context/effects.js';
+import type { StudentContext } from '../context/schema.js';
 import type { Snapshot } from '../scheduling/runs.js';
-import { toTime } from './clock.js';
+import { toTime, weekday } from './clock.js';
 import { hints, type Profile } from './profile.js';
 import { activities, type Slot } from './slots.js';
 
-export const KINDS = ['study', 'task', 'rest', 'leisure', 'other'] as const;
+export const KINDS = [
+  'study',
+  'task',
+  'rest',
+  'physical',
+  'leisure',
+  'food',
+  'social',
+  'personal',
+  'other',
+] as const;
 export const MIN_ACTIVITY_MINUTES = 15;
 export type Kind = (typeof KINDS)[number];
 
@@ -33,6 +45,11 @@ export interface CompanionContext {
   profile: Profile;
   /** Reinicio vigente al calcular el perfil. */
   resetAt: number | null;
+  /** Lo que el estudiante declaró sobre sí mismo; prevalece sobre lo aprendido. */
+  declared: StudentContext;
+  contextVersion: number;
+  /** La proactividad respeta lo que no le interesa; en el chat puede pedirlo él mismo. */
+  proactive?: boolean;
 }
 
 export interface Draft {
@@ -45,6 +62,25 @@ export interface Draft {
   taskId: string | null;
   /** Presente si se generó con preferencias aprendidas: el reinicio vigente entonces. */
   learnedSince?: number | null;
+  /** Contexto declarado con el que se generó. */
+  contextVersion: number;
+}
+
+/** Tendencias aprendidas que no contradicen lo declarado. */
+export const orientation = ({ profile, declared }: CompanionContext) =>
+  hints({
+    ...profile,
+    preferences: profile.preferences.filter((p) => !p.kind || !isDeclined(declared, p.kind)),
+    durations: profile.durations.filter(
+      (d) => !isDeclined(declared, d.kind) && declaredMinutes(declared, d.kind) === undefined,
+    ),
+  });
+
+/** Hay clases ese día y ninguna queda después de este tramo. */
+export function afterLastClass(snapshot: Snapshot, slot: Slot): boolean {
+  const day = weekday(slot.date);
+  const classes = activities(snapshot).filter((a) => a.kind === 'class' && a.day === day);
+  return classes.length > 0 && classes.every((a) => a.end <= slot.origin);
 }
 
 export const describeSlot = (slot: Slot) => ({
@@ -90,6 +126,9 @@ export function validateDraft(
 ): Draft | string {
   if (!context.enabled) return 'El acompañamiento está desactivado.';
   if (!context.scheduleId) return NO_SCHEDULE.error;
+  if (context.proactive && isDeclined(context.declared, proposal.kind)) {
+    return 'El estudiante declaró que no le interesa ese tipo de actividad.';
+  }
   const slot = context.slots.find((s) => s.id === proposal.slotId);
   if (!slot) return 'Ese espacio no existe o ya pasó; usa get_free_slots.';
   const { minutes } = proposal;
@@ -104,7 +143,8 @@ export function validateDraft(
   if (proposal.kind === 'task' && !task) return 'Indica el taskId del pendiente.';
   // El título de un pendiente es el suyo, no uno redactado por el modelo.
   const title = clean(task?.title ?? proposal.title)?.trim() ?? '';
-  const reason = (clean(proposal.reason) ?? '').trim();
+  // Sin recortar: media frase es peor que el texto de respaldo.
+  const reason = plain(proposal.reason).trim();
   if (!title || !reason) return 'Faltan el título o la justificación.';
   if (context.open.some((r) => r.date === slot.date && r.title === title)) {
     return 'Esa actividad ya está propuesta y sin responder.';
@@ -117,7 +157,8 @@ export function validateDraft(
     reason,
     minutes,
     taskId: task?.id ?? null,
-    ...(hints(context.profile).length > 0 && { learnedSince: context.resetAt }),
+    ...(orientation(context).length > 0 && { learnedSince: context.resetAt }),
+    contextVersion: context.contextVersion,
   };
 }
 
@@ -141,16 +182,25 @@ export function createCompanionTools(
       schema: z.object({}),
     }),
     tool(
-      () =>
-        reply(
-          context.snapshot
-            ? { slots: context.slots.map(describeSlot), learned: hints(context.profile) }
+      () => {
+        const { snapshot } = context;
+        return reply(
+          snapshot
+            ? {
+                slots: context.slots.map((slot) => ({
+                  ...describeSlot(slot),
+                  afterLastClass: afterLastClass(snapshot, slot),
+                })),
+                learned: orientation(context),
+                declared: describeInterests(context.declared),
+              }
             : NO_SCHEDULE,
-        ),
+        );
+      },
       {
         name: 'get_free_slots',
         description:
-          'Espacios libres de ahora a mañana, con sus motivos. «learned» son tendencias del estudiante: orientan, no obligan.',
+          'Tramos sin clases ni compromisos registrados, de ahora a mañana; no indican que el estudiante esté disponible ni dónde estará. «declared» es lo que el estudiante dijo de sí mismo y prevalece sobre «learned», sus tendencias. Ninguno obliga a proponer.',
         schema: z.object({}),
       },
     ),
@@ -175,12 +225,16 @@ export function createCompanionTools(
       {
         name: 'propose_activity',
         description:
-          'Propone una actividad en un espacio libre. Úsala solo si aporta algo; no es obligatorio.',
+          'Propone una actividad opcional en uno de esos tramos. Úsala solo si aporta algo.',
         schema: z.object({
           slotId: z.string(),
           kind: z.enum(KINDS),
           title: z.string().describe('máximo 80 caracteres'),
-          reason: z.string().describe('por qué es útil ahora, en una frase'),
+          reason: z
+            .string()
+            .describe(
+              'una frase condicional («Si…, podrías…») sobre por qué puede ser útil; sin presumir dónde está',
+            ),
           minutes: z.number(),
           taskId: z.string().optional().describe('obligatorio si kind es task'),
         }),

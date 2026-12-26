@@ -4,7 +4,8 @@ Backend de CampusMove, un MVP para la hackathon CosmoHacks: un sistema agéntico
 universitarios flexibles a partir de las secciones disponibles en matrícula (inicialmente, pregrado
 de la UPC) y acompaña al estudiante durante el semestre.
 
-**Estado:** Hito 5: las sugerencias se adaptan a lo que el estudiante acepta, cambia o descarta.
+**Estado:** Hito 6A: estabilización e integración del MVP. Guías de [integración del
+frontend](docs/INTEGRACION_FRONTEND.md) y de [demo](docs/DEMO.md).
 
 ## Requisitos
 
@@ -43,6 +44,7 @@ Si el puerto 5432 está ocupado, cambia `POSTGRES_PORT` **y** el puerto de `DATA
 
 ## Integración del frontend
 
+- Guía completa: [docs/INTEGRACION_FRONTEND.md](docs/INTEGRACION_FRONTEND.md).
 - Contrato: [docs/openapi.json](docs/openapi.json), igual al de `/openapi.json`.
 - Añade el origen del frontend a `FRONTEND_ORIGINS` y envía las peticiones con
   `credentials: 'include'`: la sesión es una cookie.
@@ -65,6 +67,7 @@ POST /api/tasks                   { title, dueDate?, priority? }       -> pendie
 POST /api/companion/open          (al abrir la aplicación)             -> recomendaciones abiertas
 POST /api/recommendations/{id}/decision   { action }                   -> accept, modify, dismiss
 GET, DELETE /api/companion/profile                                     -> ver o reiniciar lo aprendido
+GET, PUT, DELETE /api/context     { version, context }                 -> contexto declarado
 ```
 
 Las incidencias con `severity: "error"` impiden confirmar; las `warning` solo informan.
@@ -75,24 +78,26 @@ responde `503` o `504` si el motor está saturado o tarda demasiado.
 
 ## Comandos
 
-| Comando                 | Qué hace                                            |
-| ----------------------- | --------------------------------------------------- |
-| `pnpm dev`              | API con recarga automática                          |
-| `pnpm build`            | Compila a `apps/api/dist`                           |
-| `pnpm start`            | Ejecuta la versión compilada                        |
-| `pnpm check`            | Formato, lint, typecheck, build y todas las pruebas |
-| `pnpm test`             | Pruebas unitarias (sin base de datos ni red)        |
-| `pnpm test:integration` | Pruebas de integración (requieren `pnpm db:up`)     |
-| `pnpm db:migrate`       | Aplica las migraciones                              |
-| `pnpm db:generate`      | Genera una migración desde `src/db/schema.ts`       |
-| `pnpm openapi`          | Regenera `docs/openapi.json`                        |
-| `pnpm bench`            | Benchmark del motor con catálogos sintéticos        |
-| `pnpm smoke:agent`      | Recorrido del agente con Gemini real (manual)       |
-| `pnpm smoke:companion`  | Acompañamiento con Gemini real (manual)             |
-| `pnpm smoke:adaptive`   | Personalización con Gemini real (manual)            |
-| `pnpm format`           | Aplica Prettier                                     |
-| `pnpm db:down`          | Detiene PostgreSQL y conserva los datos             |
-| `pnpm db:logs`          | Logs de PostgreSQL                                  |
+| Comando                 | Qué hace                                              |
+| ----------------------- | ----------------------------------------------------- |
+| `pnpm dev`              | API con recarga automática                            |
+| `pnpm demo:seed`        | Prepara la base de demostración (`--live`, `--reset`) |
+| `pnpm demo:serve`       | API sobre la base de demostración                     |
+| `pnpm build`            | Compila a `apps/api/dist`                             |
+| `pnpm start`            | Ejecuta la versión compilada                          |
+| `pnpm check`            | Formato, lint, typecheck, build y todas las pruebas   |
+| `pnpm test`             | Pruebas unitarias (sin base de datos ni red)          |
+| `pnpm test:integration` | Pruebas de integración (requieren `pnpm db:up`)       |
+| `pnpm db:migrate`       | Aplica las migraciones                                |
+| `pnpm db:generate`      | Genera una migración desde `src/db/schema.ts`         |
+| `pnpm openapi`          | Regenera `docs/openapi.json`                          |
+| `pnpm bench`            | Benchmark del motor con catálogos sintéticos          |
+| `pnpm smoke:agent`      | Recorrido del agente con Gemini real (manual)         |
+| `pnpm smoke:companion`  | Acompañamiento con Gemini real (manual)               |
+| `pnpm smoke:adaptive`   | Personalización con Gemini real (manual)              |
+| `pnpm format`           | Aplica Prettier                                       |
+| `pnpm db:down`          | Detiene PostgreSQL y conserva los datos               |
+| `pnpm db:logs`          | Logs de PostgreSQL                                    |
 
 Para **borrar** la base de datos local: `docker compose down -v` (irreversible). Las variables
 `POSTGRES_*` solo se aplican al crear el volumen por primera vez.

@@ -2,6 +2,7 @@
 import { HumanMessage, SystemMessage, type ContentBlock } from '@langchain/core/messages';
 import { ChatGoogle } from '@langchain/google';
 import { AppError } from '../../lib/errors.js';
+import type { ModelClient } from '../../lib/model-meter.js';
 import { isTransient, withRetry, type RetryOptions } from '../../lib/retry.js';
 import { extractionSchema, isWithinLimits, type Extraction } from './extraction-schema.js';
 import type { ExtractionInput } from './input.js';
@@ -28,6 +29,7 @@ export interface GeminiExtractorOptions {
   apiKey: string | undefined;
   model: string;
   limits?: Omit<RetryOptions, 'onRetry'>;
+  apiClient?: ModelClient;
 }
 
 const DEFAULT_LIMITS = { attempts: 2, timeoutMs: 45_000, baseDelayMs: 1_000 };
@@ -66,6 +68,7 @@ export function createGeminiExtractor({
   apiKey,
   model,
   limits = DEFAULT_LIMITS,
+  apiClient,
 }: GeminiExtractorOptions): Extractor {
   if (!apiKey) {
     return () =>
@@ -73,10 +76,12 @@ export function createGeminiExtractor({
         new AppError(503, 'extraction_not_configured', 'La extracción no está configurada.'),
       );
   }
-  const structured = new ChatGoogle({ model, apiKey, maxRetries: 0 }).withStructuredOutput(
-    extractionSchema,
-    { method: 'jsonSchema', includeRaw: true },
-  );
+  const structured = new ChatGoogle({
+    model,
+    apiKey,
+    maxRetries: 0,
+    ...(apiClient && { apiClient }),
+  }).withStructuredOutput(extractionSchema, { method: 'jsonSchema', includeRaw: true });
 
   return async (input) => {
     const messages = [
