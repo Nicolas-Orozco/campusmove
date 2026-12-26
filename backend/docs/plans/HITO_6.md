@@ -82,6 +82,7 @@ proactiva. El contrato para la interfaz está en la
 | La duración declarada prevalece sobre la aprendida (con los topes del espacio y del pendiente) | Código, solo proactiva                           |
 | Lo generado con un contexto que cambió entretanto no se guarda                                 | Código                                           |
 | El horario confirmado no cambia; choques y motivos para reoptimizar se informan                | Código                                           |
+| Una clase confirmada fuera de la disponibilidad declarada se avisa, también en el chat         | Código                                           |
 | Intereses, costumbre tras clase y preferencias de horario orientan la sugerencia               | Modelo                                           |
 | En el chat, lo que se pide ahora prevalece y no se guarda                                      | Modelo (el agente no puede escribir el contexto) |
 
@@ -147,7 +148,7 @@ evaluaciones, no peticiones, y no limita el chat ni la extracción.
 
 ## Pruebas
 
-`pnpm check` en Node 22.22.2 y 22.18.0: 210 pruebas unitarias y 93 de integración. Ninguna automatizada llama a Gemini.
+`pnpm check` en Node 22.22.2 y 22.18.0: 219 pruebas unitarias y 94 de integración. Ninguna automatizada llama a Gemini.
 
 Manual, con datos ficticios: `demo:seed --live` con Gemini real; `demo:serve` sin clave; registro,
 cookies, CORS y orígenes con el servidor compilado.

@@ -119,9 +119,23 @@ export function describeInterests(context: StudentContext) {
 export const hasDeclarations = (context: StudentContext): boolean =>
   Object.keys(context).length > 0;
 
+/** Clases confirmadas que no caben enteras en la disponibilidad declarada. */
+function classesOutsideAvailability(context: StudentContext, snapshot: Snapshot): string[] {
+  const outside = outsideAvailability(context);
+  return activities(snapshot)
+    .filter(
+      (c) =>
+        c.kind === 'class' &&
+        outside.some((p) => p.day === c.day && p.start < c.end && c.start < p.end),
+    )
+    .map((c) => `${c.label} (${c.day} ${toTime(c.start)}-${toTime(c.end)})`);
+}
+
 /** Choques con clases confirmadas y motivos para volver a optimizar. No cambia nada. */
 export function scheduleEffects(context: StudentContext, snapshot: Snapshot | null) {
-  if (!snapshot) return { conflicts: [], reoptimization: { needed: false, reasons: [] } };
+  if (!snapshot) {
+    return { conflicts: [], reoptimization: { needed: false, reasons: [] }, classNotices: [] };
+  }
   const classes = activities(snapshot).filter((a) => a.kind === 'class');
   const conflicts = declaredBlocks(context).flatMap((b) =>
     classes
@@ -154,12 +168,23 @@ export function scheduleEffects(context: StudentContext, snapshot: Snapshot | nu
   const commitments = compare(context.commitments, snapshot.input.commitments);
   const rest = compare(context.protectedBlocks, snapshot.input.protectedBlocks);
 
-  const reasons = [
+  const outside = classesOutsideAvailability(context, snapshot);
+  /** Los que afectan a clases: también se avisan en el chat. */
+  const classNotices = [
     ...(conflicts.length > 0
       ? [
           'Un compromiso o descanso choca con una clase confirmada. Tus clases no cambian: si quieres otro horario, genera y confirma uno nuevo.',
         ]
       : []),
+    ...(outside.length > 0
+      ? [
+          `Tienes clases confirmadas fuera de tu disponibilidad declarada: ${outside.join(', ')}. Tus clases no cambian: si quieres otro horario, genera y confirma uno nuevo.`,
+        ]
+      : []),
+  ];
+
+  const reasons = [
+    ...classNotices,
     ...(commitments.removed || rest.removed
       ? [
           'Quitaste compromisos o descansos que tu horario confirmado tiene en cuenta: ese tiempo no se libera hasta que confirmes un horario nuevo.',
@@ -171,5 +196,5 @@ export function scheduleEffects(context: StudentContext, snapshot: Snapshot | nu
         ]
       : []),
   ];
-  return { conflicts, reoptimization: { needed: reasons.length > 0, reasons } };
+  return { conflicts, reoptimization: { needed: reasons.length > 0, reasons }, classNotices };
 }

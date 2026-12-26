@@ -10,7 +10,7 @@ import type { RunService, Transaction } from '../scheduling/runs.js';
 import type { SchedulingService } from '../scheduling/service.js';
 import type { CompanionService } from '../companion/service.js';
 import { describeInterests, hasDeclarations, planFromContext } from '../context/effects.js';
-import { readContext, readContextView } from '../context/service.js';
+import { readContext, readContextEffects } from '../context/service.js';
 import { groundingProblems } from './grounding.js';
 import { AUTONOMY, IDENTITY } from './identity.js';
 import { type Plan } from './plan.js';
@@ -157,7 +157,7 @@ export function createAgentService(options: AgentServiceOptions) {
       observed: [],
     };
 
-    const declared = await readContextView(db, userId);
+    const { view: declared } = await readContextEffects(db, userId);
     // Sin nada declarado, las instrucciones quedan como estaban.
     const profile = hasDeclarations(declared.context)
       ? JSON.stringify({
@@ -328,9 +328,8 @@ export function createAgentService(options: AgentServiceOptions) {
                 });
           const reply = problems.length === 0 ? (output.text as string) : fallback(state);
           const notices = noticesFor(state);
-          // Los choques se comunican aunque el modelo no los mencione.
-          const effects = await readContextView(db, userId);
-          if (effects.conflicts.length > 0) notices.push(...effects.reoptimization.reasons);
+          // Lo que afecta a las clases se comunica aunque el modelo no los mencione.
+          notices.push(...(await readContextEffects(db, userId)).classNotices);
           const newRun = state.newRuns.at(-1);
 
           const recommendations = await db.transaction(async (tx) => {

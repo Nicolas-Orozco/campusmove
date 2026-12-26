@@ -21,16 +21,17 @@ export async function readContext(executor: Database | Transaction, userId: stri
 }
 
 /** El contexto junto con sus efectos sobre el horario confirmado vigente. */
-export async function readContextView(executor: Database | Transaction, userId: string) {
+export async function readContextEffects(executor: Database | Transaction, userId: string) {
   const stored = await readContext(executor, userId);
   const [schedule] = await executor
     .select()
     .from(confirmedSchedule)
     .where(and(eq(confirmedSchedule.userId, userId), eq(confirmedSchedule.status, 'active')));
-  return {
-    ...stored,
-    ...scheduleEffects(stored.context, schedule ? (schedule.snapshot as Snapshot) : null),
-  };
+  const { classNotices, ...effects } = scheduleEffects(
+    stored.context,
+    schedule ? (schedule.snapshot as Snapshot) : null,
+  );
+  return { view: { ...stored, ...effects }, classNotices };
 }
 
 export function createContextService(db: Database) {
@@ -52,7 +53,7 @@ export function createContextService(db: Database) {
   }
 
   return {
-    get: (userId: string) => readContextView(db, userId),
+    get: async (userId: string) => (await readContextEffects(db, userId)).view,
 
     async replace(userId: string, version: number, next: StudentContext) {
       const problem = planProblem({
@@ -65,7 +66,7 @@ export function createContextService(db: Database) {
       });
       if (problem) throw new AppError(400, 'invalid_context', problem);
       await write(userId, next, version);
-      return readContextView(db, userId);
+      return (await readContextEffects(db, userId)).view;
     },
 
     async remove(userId: string) {

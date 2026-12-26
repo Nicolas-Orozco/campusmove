@@ -112,6 +112,8 @@ No hay campos de texto libre; uno desconocido responde `400`.
 Lo que la pantalla debe mostrar:
 
 - «Guardar no cambia tu horario confirmado».
+- Si una clase queda fuera de `availability`, se informa en `reoptimization.reasons` (la nombra),
+  no en `conflicts`: muestra los motivos aunque `conflicts` esté vacío.
 - `reoptimization.reasons` cuando `needed`, y cada `conflicts` (`day`, `start`, `end`, `block`,
   `classLabel`, `classStart`, `classEnd`). Para un horario nuevo se genera, se confirma y se envía
   `replaces`.

@@ -151,6 +151,24 @@ describe('planificación', () => {
     expect(turn.notices.join(' ')).toContain('choca con una clase');
   });
 
+  it('avisa si una clase queda fuera de la disponibilidad, sin cambiar el horario', async () => {
+    const who = await fixtures.student();
+    env.clock.now = lima(15, '10:00');
+    const schedule = await confirmed(who.cookie);
+
+    const view = await declare(who.cookie, {
+      availability: [{ day: 'lunes', start: '09:00', end: '23:00' }],
+    });
+    expect(view.reoptimization).toMatchObject({ needed: true });
+    expect(view.reoptimization.reasons).toHaveLength(1);
+    expect(view.reoptimization.reasons[0]).toContain('fuera de tu disponibilidad');
+    expect(await read(who.cookie)).toEqual(view);
+    expect(await confirmed(who.cookie)).toEqual(schedule);
+
+    const turn = await chat(who, ['Revisa tu contexto.'], '¿Qué tengo?');
+    expect(turn.notices.join(' ')).toContain('fuera de tu disponibilidad');
+  });
+
   it('declarar lo mismo que ya tenía el horario no pide reoptimizar', async () => {
     const who = await fixtures.student();
     const view = await declare(who.cookie, { commitments: [work], protectedBlocks: [rest] });
