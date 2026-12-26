@@ -25,6 +25,7 @@ Inter (`--font`, @fontsource-variable/inter); JetBrains Mono (`--font-mono`) sol
 
 ## Componentes
 - **Botón primario:** `--primary`, texto `--on-primary`, 14/500, padding 8px 14px, `--radius-md`; hover `--primary-hover`. Uno por contexto; en listas repetidas, secundario.
+- **Botón soft:** `--primary-ghost`, texto `--ink`, borde transparente (hover `--primary`). Para aceptar sugerencias opcionales.
 - **Botón secundario:** `--surface-1` + borde `--hairline`. **Terciario:** transparente.
 - **Input:** `--surface-1`, borde `--hairline`, `--radius-md`, padding 8px 12px; foco `--focus-ring`.
 - **Panel / tarjeta:** `--surface-1`, borde `--hairline`, `--radius-lg`, padding 16–24px. Hover: `--surface-2`.
@@ -40,9 +41,9 @@ Inter (`--font`, @fontsource-variable/inter); JetBrains Mono (`--font-mono`) sol
 
 ## Textos
 - Tú, español neutro peruano, mayúscula solo al inicio, frases cortas.
-- Botones dicen lo que pasa: "Generar horarios", "Usar este horario", "Agendar". El toast repite el verbo: "Agendado".
+- Botones dicen lo que pasa: "Generar horarios", "Usar este horario", "Aceptar", "Ajustar", "Descartar". El toast repite el verbo: "Aceptada", "Ajustada", "Descartada".
 - Errores: qué pasó + cómo arreglarlo. Ej.: "No se pudieron leer los horarios. Prueba con una captura más nítida o pega el texto."
-- Agente: sugiere, no ordena. Ej.: "Repaso de Cálculo, jue 16:00–17:00 — tienes 2 h libres antes del parcial."
+- Agente: sugiere de forma opcional y sin presión, nunca inventa ubicación. Ej.: "Si decides quedarte en el campus, podrías repasar los ejercicios vistos hoy antes de salir." Cierre de lista: "No necesitas decidir ahora. Puedes continuar con tus planes."
 - Estado vacío: "Aún no hay horario. Importa una captura del portal de matrícula."
 
 ## No

@@ -6,6 +6,7 @@ import styles from './WeekCalendar.module.css';
 export interface CalendarBlockCardProps {
   block: CalendarBlock;
   isProposal?: boolean;
+  proposalPlace?: string;
   hasAlert?: boolean;
   isDragging?: boolean;
   onSelect?: (block: CalendarBlock) => void;
@@ -23,6 +24,7 @@ export interface CalendarBlockCardProps {
 export function CalendarBlockCard({
   block,
   isProposal = false,
+  proposalPlace,
   hasAlert = false,
   isDragging = false,
   onSelect,
@@ -114,6 +116,7 @@ export function CalendarBlockCard({
         <span>
           {block.start}–{block.end}
         </span>
+        {isProposal && proposalPlace ? <span>{proposalPlace}</span> : null}
         {block.courseCode ? (
           <span className={styles.courseCode}>{block.courseCode}</span>
         ) : null}

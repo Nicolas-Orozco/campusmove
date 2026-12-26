@@ -69,6 +69,21 @@
   background: transparent;
 }
 
+.soft {
+  background: var(--primary-ghost);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+.soft:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.soft:disabled {
+  background: var(--surface-2);
+  color: var(--ink-tertiary);
+}
+
 @media (pointer: coarse) {
   .button {
     min-height: 44px;

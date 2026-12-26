@@ -1,5 +1,6 @@
 import type { PointerEvent } from 'react';
 import type { DragPreview } from '../hooks/useBlockDrag';
+import { getSuggestionContext } from '../lib/suggestionContext';
 import { toMinutes } from '../lib/time';
 import type { CalendarBlock, Day, Suggestion } from '../types/calendar';
 import { CalendarBlockCard } from './CalendarBlockCard';
@@ -90,14 +91,21 @@ export function WeekCalendarDay({
         />
       ))}
 
-      {dayProposals.map((suggestion) => (
-        <CalendarBlockCard
-          key={suggestion.id}
-          block={suggestion.block}
-          isProposal
-          style={getVerticalStyle(suggestion.block.start, suggestion.block.end)}
-        />
-      ))}
+      {dayProposals.map((suggestion) => {
+        const context = getSuggestionContext(suggestion, blocks);
+        return (
+          <CalendarBlockCard
+            key={suggestion.id}
+            block={suggestion.block}
+            isProposal
+            proposalPlace={context.place}
+            style={getVerticalStyle(
+              suggestion.block.start,
+              suggestion.block.end,
+            )}
+          />
+        );
+      })}
 
       {showPreview ? (
         <div

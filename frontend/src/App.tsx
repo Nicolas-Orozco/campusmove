@@ -25,6 +25,7 @@ function AppShell() {
       agentPanel={
         <AgentPanel
           alerts={schedule.alerts}
+          blocks={schedule.blocks}
           suggestions={schedule.suggestions}
           onAccept={schedule.acceptSuggestion}
           onChangeSuggestion={schedule.openModifySuggestion}

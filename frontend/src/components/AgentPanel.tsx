@@ -1,11 +1,12 @@
 import type { ScheduleAlert } from '../lib/alerts';
-import { DAY_LABELS, type Suggestion } from '../types/calendar';
+import type { CalendarBlock, Suggestion } from '../types/calendar';
 import styles from './AgentPanel.module.css';
-import { Button } from './Button';
-import { AgentIcon, AlertIcon } from './CalendarIcons';
+import { AlertIcon } from './CalendarIcons';
+import { SuggestionCard } from './SuggestionCard';
 
 export interface AgentPanelProps {
   alerts?: ReadonlyArray<ScheduleAlert>;
+  blocks: ReadonlyArray<CalendarBlock>;
   suggestions: ReadonlyArray<Suggestion>;
   onAccept: (id: string) => void;
   onChangeSuggestion: (id: string) => void;
@@ -14,6 +15,7 @@ export interface AgentPanelProps {
 
 export function AgentPanel({
   alerts = [],
+  blocks,
   suggestions,
   onAccept,
   onChangeSuggestion,
@@ -43,7 +45,7 @@ export function AgentPanel({
         <div className={styles.header}>
           <h2 className={styles.title}>Agente</h2>
           <p className={styles.subtitle}>
-            Propuestas para aprovechar tus bloques libres.
+            Opciones si quieres aprovechar un hueco de tu día.
           </p>
         </div>
 
@@ -52,48 +54,23 @@ export function AgentPanel({
             No hay sugerencias pendientes por ahora.
           </p>
         ) : (
-          <ul className={styles.list}>
-            {pending.map((suggestion) => {
-              const { block } = suggestion;
-              return (
-                <li key={suggestion.id} className={styles.card}>
-                  <div className={styles.cardHeader}>
-                    <AgentIcon />
-                    <h3 className={styles.cardTitle}>{block.title}</h3>
-                  </div>
-                  <p className={styles.meta}>
-                    <span>
-                      {DAY_LABELS[block.day]} {block.start}–{block.end}
-                    </span>
-                    {block.courseCode ? (
-                      <span className={styles.code}>{block.courseCode}</span>
-                    ) : null}
-                  </p>
-                  <p className={styles.reason}>{suggestion.reason}</p>
-                  <div className={styles.actions}>
-                    <Button
-                      variant="secondary"
-                      onClick={() => onAccept(suggestion.id)}
-                    >
-                      Agendar
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      onClick={() => onChangeSuggestion(suggestion.id)}
-                    >
-                      Cambiar
-                    </Button>
-                    <Button
-                      variant="tertiary"
-                      onClick={() => onDismiss(suggestion.id)}
-                    >
-                      Descartar
-                    </Button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            <ul className={styles.list}>
+              {pending.map((suggestion) => (
+                <SuggestionCard
+                  key={suggestion.id}
+                  suggestion={suggestion}
+                  blocks={blocks}
+                  onAccept={onAccept}
+                  onAdjust={onChangeSuggestion}
+                  onDismiss={onDismiss}
+                />
+              ))}
+            </ul>
+            <p className={styles.footnote}>
+              No necesitas decidir ahora. Puedes continuar con tus planes.
+            </p>
+          </>
         )}
       </section>
     </div>

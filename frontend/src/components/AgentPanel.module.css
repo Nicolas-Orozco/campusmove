@@ -127,3 +127,10 @@
   font-size: var(--text-body-sm);
   line-height: var(--leading);
 }
+
+.footnote {
+  margin: 0;
+  color: var(--ink-subtle);
+  font-size: var(--text-caption);
+  line-height: var(--leading);
+}

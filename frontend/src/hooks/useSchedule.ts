@@ -89,7 +89,7 @@ export function useSchedule() {
             s.id === id ? { ...s, status: 'accepted' } : s,
           ),
         },
-        'Agendado',
+        'Aceptada',
       );
     },
     dismissSuggestion: (id: string) => {
@@ -104,7 +104,7 @@ export function useSchedule() {
             s.id === id ? { ...s, status: 'dismissed' } : s,
           ),
         },
-        'Descartado',
+        'Descartada',
       );
     },
     openModifySuggestion: (id: string) => {
@@ -162,7 +162,7 @@ export function useSchedule() {
             s.id === sug.id ? { ...s, status: 'modificada' } : s,
           ),
         },
-        'Agendado',
+        'Ajustada',
       );
       setDialogState(null);
     },

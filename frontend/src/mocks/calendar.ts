@@ -244,17 +244,17 @@ export const MOCK_SUGGESTIONS: ReadonlyArray<Suggestion> = [
     block: {
       id: 'blk-sug-1',
       kind: 'flexible',
-      title: 'Repaso de Cálculo II',
-      courseCode: 'MAT-201',
-      tag: 1,
+      title: 'Repaso de Física I',
+      courseCode: 'FIS-102',
+      tag: 3,
       day: 'JU',
       start: '16:30',
       end: '17:30',
-      campus: 'virtual',
+      campus: undefined,
       origin: 'agent',
     },
     reason:
-      'Tienes 6 h libres después de Física I y puedes repasar sin tiempo de traslado.',
+      'Si decides quedarte en el campus, podrías repasar los ejercicios vistos hoy antes de salir.',
     status: 'pending',
   },
   {
@@ -267,12 +267,12 @@ export const MOCK_SUGGESTIONS: ReadonlyArray<Suggestion> = [
       tag: 2,
       day: 'VI',
       start: '16:00',
-      end: '17:30',
-      campus: 'virtual',
+      end: '17:00',
+      campus: undefined,
       origin: 'agent',
     },
     reason:
-      'Encaja tras Comunicación académica para avanzar ejercicios con la mente fresca.',
+      'Si te queda energía al terminar la clase, podrías avanzar un par de ejercicios pendientes.',
     status: 'pending',
   },
 ];

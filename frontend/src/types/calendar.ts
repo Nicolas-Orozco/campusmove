@@ -72,6 +72,10 @@ export interface Suggestion {
   block: CalendarBlock;
   reason: string;
   status: SuggestionStatus;
+  /** Optional backend-provided context line; takes precedence over computed fallback. */
+  contextLine?: string;
+  /** Optional backend-provided place label; takes precedence over computed fallback. */
+  place?: string;
 }
 
 export type TravelMatrix = Record<Campus, Record<Campus, number>>;

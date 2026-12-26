@@ -98,7 +98,7 @@ export function ScheduleDialog({
           }}
           existingBlocks={blocks}
           travelMatrix={travelMatrix}
-          submitLabel="Agendar"
+          submitLabel="Ajustar"
           onSubmit={(values) => onSaveSuggestion(state.suggestion, values)}
           onCancel={onClose}
         />

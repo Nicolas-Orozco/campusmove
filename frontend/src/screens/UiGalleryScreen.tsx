@@ -47,12 +47,16 @@ export function UiGalleryScreen() {
         <h2 className={styles.sectionTitle}>Button</h2>
         <div className={styles.row}>
           <Button variant="primary">Primario</Button>
+          <Button variant="soft">Soft</Button>
           <Button variant="secondary">Secundario</Button>
           <Button variant="tertiary">Terciario</Button>
         </div>
         <div className={styles.row}>
           <Button variant="primary" disabled>
             Primario inactivo
+          </Button>
+          <Button variant="soft" disabled>
+            Soft inactivo
           </Button>
           <Button variant="secondary" disabled>
             Secundario inactivo
