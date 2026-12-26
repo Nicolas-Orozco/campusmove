@@ -136,6 +136,7 @@ const resetProfile = createRoute({
 const getFreeSlots = createRoute({
   method: 'get',
   path: '/api/companion/free-slots',
+  summary: 'Tramos sin clases ni compromisos registrados; no es la disponibilidad real',
   tags,
   security,
   responses: { 200: ok('Espacios de hoy y mañana', freeSlots), ...errorResponses(401) },

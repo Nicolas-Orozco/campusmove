@@ -221,3 +221,37 @@ influir.
 No cambia la elegibilidad. Ordena espacios, informa al agente sin llamadas extra y ajusta solo la
 duración proactiva. La duración estimada la limita por código; la petición del chat no se sobrescribe,
 pero respetarla depende del modelo.
+
+## ADR-033 · Las peticiones a Gemini se cuentan en el transporte
+
+`ChatGoogle` recibe un `apiClient` propio que registra cada petición HTTP por origen. Los contadores
+del agente solo veían respuestas completas: no los reintentos ni los fallos. Sin tabla ni endpoint:
+basta el registro del proceso. Si cambia la librería, `test/unit/model-meter.test.ts` lo detecta.
+
+## ADR-034 · Una evaluación abandonada no activa la espera
+
+Una evaluación «en curso» con más de 10 minutos se trata como un fallo, también para la espera de 3
+horas. El tope diario la sigue contando.
+
+## ADR-035 · La demo usa una base propia y la API real
+
+`demo:seed` crea `campusmove_demo` y la llena llamando a la API, con el modelo sustituido donde no se
+pida `--live`. Así los datos cumplen las mismas reglas que los reales y el recorrido es una prueba de
+punta a punta.
+
+## ADR-036 · La justificación guardada no presume nada del estudiante
+
+El sistema solo conoce el horario, no dónde está ni qué quiere hacer. Además de pedirlo al modelo, el
+código exige que la justificación sea condicional y sin afirmaciones de lugar, disponibilidad u
+obligación; si no, usa un texto propio. Es una comprobación por patrones, parcial: puede sustituir
+frases válidas, y eso se prefiere a lo contrario. No se aplica a `reply`, que sustituir entero por una
+frase sería peor que el riesgo.
+
+## ADR-037 · El contexto declarado solo restringe
+
+`student_context` guarda lo que el estudiante dice de sí mismo, validado con los mismos esquemas que
+el plan. Sobre el horario confirmado solo resta tiempo (compromisos, descansos y lo que queda fuera de
+la disponibilidad declarada): liberar un compromiso quitado exigiría
+recalcular traslados y disponibilidad, así que se pide generar y confirmar un horario nuevo. No tiene
+texto libre ni herramienta de escritura para el agente. La versión nunca retrocede, para poder
+descartar lo generado con un contexto anterior.

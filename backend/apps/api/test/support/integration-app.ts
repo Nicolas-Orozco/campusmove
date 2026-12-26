@@ -11,6 +11,7 @@ import { createCompanionService } from '../../src/modules/companion/service.js';
 import { createAuth } from '../../src/modules/auth/auth.js';
 import type { Extraction } from '../../src/modules/enrollment-import/extraction-schema.js';
 import type { Extractor } from '../../src/modules/enrollment-import/extractor.js';
+import { createContextService } from '../../src/modules/context/service.js';
 import { createImportService } from '../../src/modules/enrollment-import/service.js';
 import { createEnginePool } from '../../src/modules/scheduling/engine-pool.js';
 import { createRunService } from '../../src/modules/scheduling/runs.js';
@@ -81,6 +82,7 @@ export async function createIntegrationApp(
     scheduling,
     runs,
     companion,
+    context: createContextService(db),
     agent: createAgentService({
       companion,
       db,

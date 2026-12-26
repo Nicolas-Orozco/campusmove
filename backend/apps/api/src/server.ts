@@ -1,15 +1,17 @@
 import { serve } from '@hono/node-server';
-import { ChatGoogle } from '@langchain/google';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { createDatabase } from './db/client.js';
 import { createPool, isDatabaseUp } from './db/pool.js';
+import { createChatModel } from './lib/gemini.js';
+import { createModelMeter } from './lib/model-meter.js';
 import { createAgentRunner } from './modules/agent/runner.js';
 import { createAgentService } from './modules/agent/service.js';
 import { createAuth } from './modules/auth/auth.js';
 import { createCompanionQueue } from './modules/companion/queue.js';
 import { createCompanionService } from './modules/companion/service.js';
 import { createGeminiExtractor } from './modules/enrollment-import/extractor.js';
+import { createContextService } from './modules/context/service.js';
 import { createImportService } from './modules/enrollment-import/service.js';
 import { createEnginePool } from './modules/scheduling/engine-pool.js';
 import { createRunService } from './modules/scheduling/runs.js';
@@ -23,9 +25,14 @@ const env = loadEnv(process.env);
 const pool = createPool(env.DATABASE_URL);
 const db = createDatabase(pool);
 
+const meter = createModelMeter();
 const imports = createImportService({
   db,
-  extractor: createGeminiExtractor({ apiKey: env.GOOGLE_API_KEY, model: env.GEMINI_MODEL }),
+  extractor: createGeminiExtractor({
+    apiKey: env.GOOGLE_API_KEY,
+    model: env.GEMINI_MODEL,
+    ...(env.GOOGLE_API_KEY && { apiClient: meter.client('extraction', env.GOOGLE_API_KEY) }),
+  }),
 });
 
 const engine = createEnginePool();
@@ -34,17 +41,21 @@ const scheduling = createSchedulingService({
   getCatalog: (userId, id) => imports.getCatalog(userId, id),
   engine: engine.run,
 });
-const runner = env.GOOGLE_API_KEY
-  ? createAgentRunner(
-      new ChatGoogle({ model: env.GEMINI_MODEL, apiKey: env.GOOGLE_API_KEY, maxRetries: 1 }),
-    )
-  : null;
-// La evaluación proactiva no reintenta dentro del cliente: de eso se encarga la cola.
-const companionRunner = env.GOOGLE_API_KEY
-  ? createAgentRunner(
-      new ChatGoogle({ model: env.GEMINI_MODEL, apiKey: env.GOOGLE_API_KEY, maxRetries: 0 }),
-    )
-  : null;
+const runnerFor = (source: 'conversation' | 'proactive') =>
+  env.GOOGLE_API_KEY
+    ? createAgentRunner(
+        createChatModel(
+          {
+            apiKey: env.GOOGLE_API_KEY,
+            model: env.GEMINI_MODEL,
+            apiClient: meter.client(source, env.GOOGLE_API_KEY),
+          },
+          source,
+        ),
+      )
+    : null;
+const runner = runnerFor('conversation');
+const companionRunner = runnerFor('proactive');
 const queue = createCompanionQueue(env.DATABASE_URL);
 const companion = createCompanionService({
   db,
@@ -79,6 +90,7 @@ const app = createApp({
   agent,
   runs,
   companion,
+  context: createContextService(db),
   frontendOrigins: env.FRONTEND_ORIGINS,
   publicOrigin: new URL(env.BETTER_AUTH_URL).origin,
 });

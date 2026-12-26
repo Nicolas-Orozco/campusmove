@@ -28,7 +28,10 @@
     "smoke:companion": "pnpm --filter @campusmove/api smoke:companion",
     "smoke:adaptive": "pnpm --filter @campusmove/api smoke:adaptive",
     "openapi": "pnpm --filter @campusmove/api openapi",
-    "bench": "pnpm --filter @campusmove/scheduling-engine bench"
+    "bench": "pnpm --filter @campusmove/scheduling-engine bench",
+    "demo:seed": "pnpm --filter @campusmove/api demo:seed",
+    "demo:serve": "pnpm --filter @campusmove/api demo:serve",
+    "smoke:autonomy": "pnpm --filter @campusmove/api smoke:autonomy"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

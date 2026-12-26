@@ -174,7 +174,9 @@ describe('recomendaciones', () => {
       reason: 'Tu examen es a las 16:45.',
     });
     await env.companion.evaluate(userId, 'app_open');
-    expect((await recommendations(cookie))[0]?.reason).toBe('Acaba de terminar una clase.');
+    expect((await recommendations(cookie))[0]?.reason).toBe(
+      'Si decides quedarte un rato después de clase, podrías aprovechar parte de este espacio.',
+    );
   });
 });
 

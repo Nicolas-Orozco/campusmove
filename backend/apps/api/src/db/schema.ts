@@ -315,7 +315,9 @@ export const recommendation = pgTable(
       .notNull()
       .references(() => confirmedSchedule.id, { onDelete: 'cascade' }),
     source: text({ enum: ['proactive', 'chat'] }).notNull(),
-    kind: text({ enum: ['study', 'task', 'rest', 'leisure', 'other'] }).notNull(),
+    kind: text({
+      enum: ['study', 'task', 'rest', 'physical', 'leisure', 'food', 'social', 'personal', 'other'],
+    }).notNull(),
     title: text().notNull(),
     reason: text().notNull(),
     taskId: uuid().references(() => task.id, { onDelete: 'set null' }),
@@ -355,4 +357,14 @@ export const recommendationDecision = pgTable(
 export const adaptiveReset = pgTable('adaptive_reset', {
   userId: userId().primaryKey(),
   resetAt: timestamp({ withTimezone: true }).notNull(),
+});
+
+// --- Contexto personal -------------------------------------------------------
+
+/** Lo que el estudiante declara. `data` se valida con `studentContextSchema`. */
+export const studentContext = pgTable('student_context', {
+  userId: userId().primaryKey(),
+  data: jsonb().notNull(),
+  version: integer().notNull(),
+  updatedAt: updatedAt(),
 });

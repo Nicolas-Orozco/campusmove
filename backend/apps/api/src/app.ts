@@ -3,6 +3,8 @@ import { cors } from 'hono/cors';
 import { createMiddleware } from 'hono/factory';
 import { HTTPException } from 'hono/http-exception';
 import { routePath } from 'hono/route';
+import { registerContextRoutes } from './modules/context/routes.js';
+import type { ContextService } from './modules/context/service.js';
 import { AppError } from './lib/errors.js';
 import type { AppEnv } from './lib/http.js';
 import type { AuthGateway } from './modules/auth/auth.js';
@@ -25,6 +27,7 @@ export interface AppDependencies extends HealthDependencies {
   agent: AgentService;
   runs: RunService;
   companion: CompanionService;
+  context: ContextService;
   frontendOrigins?: string[];
   /** Origen público de la propia API, por si hay un proxy delante. */
   publicOrigin?: string;
@@ -95,6 +98,7 @@ export function createApp(deps: AppDependencies): OpenAPIHono<AppEnv> {
     '/api/schedule-runs/*',
     '/api/conversations/*',
     '/api/companion/*',
+    '/api/context/*',
     '/api/tasks/*',
     '/api/recommendations/*',
   ]) {
@@ -107,6 +111,7 @@ export function createApp(deps: AppDependencies): OpenAPIHono<AppEnv> {
   registerSchedulingRoutes(app, deps.scheduling);
   registerAgentRoutes(app, deps.agent, deps.runs);
   registerCompanionRoutes(app, deps.companion);
+  registerContextRoutes(app, deps.context);
 
   app.doc31('/openapi.json', OPENAPI_INFO);
 
@@ -124,6 +129,7 @@ export function buildOpenApiDocument() {
     agent: {} as AgentService,
     runs: {} as RunService,
     companion: {} as CompanionService,
+    context: {} as ContextService,
   });
   return app.getOpenAPI31Document(OPENAPI_INFO);
 }

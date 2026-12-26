@@ -21,6 +21,7 @@ apps/api/
     modules/scheduling/      contrato, caso de uso, Worker Threads, búsquedas y confirmación
     modules/agent/           agente único: herramientas, borrador, conversaciones
     modules/companion/       espacios libres, pendientes, recomendaciones y colas de pg-boss
+    modules/context/         contexto personal declarado y sus efectos
     modules/health/
   drizzle/                   migraciones SQL
   smoke/                     evaluación con Gemini real

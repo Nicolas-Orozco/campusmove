@@ -47,7 +47,7 @@ export function activities({ input, alternative }: Snapshot): Activity[] {
               start: toMinutes(s.start),
               end: toMinutes(s.end),
               kind: 'class' as const,
-              label: item.courseCode ?? item.courseName ?? 'Clase',
+              label: item.courseName ?? item.courseCode ?? 'Clase',
             },
           ],
     ),

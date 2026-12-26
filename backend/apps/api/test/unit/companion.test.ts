@@ -75,6 +75,8 @@ describe('validación de una propuesta', () => {
     open: [],
     profile: emptyProfile(),
     resetAt: null,
+    declared: {},
+    contextVersion: 0,
     snapshot,
     slots: upcomingSlots(snapshot, at(10), [], true),
     tasks: [

@@ -70,6 +70,10 @@ export const emptyProfile = (): Profile => ({
 
 const KIND_NAMES: Record<Kind, string> = {
   study: 'estudio o repaso',
+  physical: 'actividad física',
+  food: 'alimentación',
+  social: 'actividades sociales',
+  personal: 'actividades personales',
   task: 'avanzar pendientes',
   rest: 'descanso',
   leisure: 'ocio',
